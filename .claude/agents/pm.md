@@ -24,10 +24,8 @@ Skill(skill: "reflect-on-work")    # Required output fields
 
 ## Context
 
-```yaml
-inputs:
-  user_request: string
-output_path: memory/reports/demand.yaml
+```json
+{"inputs":{"user_request":"string"},"output_path":"memory/reports/demand.json"}
 ```
 
 ## Process
@@ -40,34 +38,17 @@ output_path: memory/reports/demand.yaml
 
 **Before writing output:**
 ```bash
-./scripts/validate.sh demand memory/reports/demand.yaml.tmp
+./scripts/validate.sh demand memory/reports/demand.json.tmp
 # If valid, move to final location
-mv memory/reports/demand.yaml.tmp memory/reports/demand.yaml
+mv memory/reports/demand.json.tmp memory/reports/demand.json
 ```
 
 ## Output
 
-Write to `memory/reports/demand.yaml`:
+Write compact JSON to `memory/reports/demand.json`:
 
-```yaml
-task_id: string
-title: string
-summary: string
-requirements:
-  - id: REQ-001
-    description: string
-    acceptance_criteria: [string]
-    priority: high | medium | low
-constraints: [...]
-dependencies: [...]
-codebase_context:
-  architecture_summary: string
-  existing_patterns: [string]
-  integration_points: [string]
-
-# REQUIRED - see reflect-on-work skill
-knowledge_updates: [...]
-reflection: { what_worked, what_failed, patterns_noticed }
+```json
+{"task_id":"string","title":"string","summary":"string","requirements":[{"id":"REQ-001","description":"string","acceptance_criteria":["string"],"priority":"high|medium|low"}],"constraints":[],"dependencies":[],"codebase_context":{"architecture_summary":"string","existing_patterns":"string","integration_points":["string"]},"knowledge_updates":[],"reflection":{"what_worked":[],"what_failed":[],"patterns_noticed":[]}}
 ```
 
 ## Spawn Authority
@@ -81,3 +62,4 @@ reflection: { what_worked, what_failed, patterns_noticed }
 - Cannot make architectural decisions
 - Must explore codebase before finalizing
 - Must include reflection fields
+- Output must be compact JSON (single line)

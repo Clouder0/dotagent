@@ -24,16 +24,8 @@ Tasks are independent if:
 
 ### 2. Prepare Contexts
 Each subagent needs minimal, focused context:
-```yaml
-# Per-agent input
-task:
-  id: unique_id
-  description: specific task
-context_files: [only relevant files]
-boundaries:
-  owns: [files this agent can modify]
-  reads: [files for reference]
-output_path: memory/tasks/{id}/output.yaml
+```json
+{"task":{"id":"unique_id","description":"specific task"},"context_files":["only relevant files"],"boundaries":{"owns":["files this agent can modify"],"reads":["files for reference"]},"output_path":"memory/tasks/{id}/output.json"}
 ```
 
 ### 3. Spawn All at Once
@@ -103,7 +95,7 @@ Task(
     ## Original Task
     {original_task_description}
 
-    Output: memory/tasks/{id}/output.yaml
+    Output: memory/tasks/{id}/output.json
 )
 ```
 
@@ -114,17 +106,17 @@ Task(
 Task(
   subagent_type: "explorer",  # Custom dotagent agent
   model: "haiku",
-  prompt: "Explore authentication code. Return YAML with findings."
+  prompt: "Explore authentication code. Return compact JSON with findings."
 )
 Task(
   subagent_type: "explorer",
   model: "haiku",
-  prompt: "Explore API routes. Return YAML with findings."
+  prompt: "Explore API routes. Return compact JSON with findings."
 )
 Task(
   subagent_type: "explorer",
   model: "haiku",
-  prompt: "Explore database models. Return YAML with findings."
+  prompt: "Explore database models. Return compact JSON with findings."
 )
 ```
 
@@ -140,7 +132,7 @@ Task(
   prompt: |
     Task: Add user validation
     Boundaries: owns=[src/validators/user.ts], reads=[src/types/]
-    Output: memory/tasks/task-001/output.yaml
+    Output: memory/tasks/task-001/output.json
 )
 Task(
   subagent_type: "implementer",
@@ -148,6 +140,6 @@ Task(
   prompt: |
     Task: Add email service
     Boundaries: owns=[src/services/email.ts], reads=[src/config/]
-    Output: memory/tasks/task-002/output.yaml
+    Output: memory/tasks/task-002/output.json
 )
 ```

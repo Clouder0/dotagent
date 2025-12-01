@@ -22,9 +22,9 @@ The dotagent workflow uses **file-based state** that survives session interrupti
 Session crash/exit
         ↓
 State files persist on disk:
-  - memory/state/phase.yaml        # Which phase we're in
-  - memory/state/execution.yaml    # Task-level progress
-  - memory/reports/*.yaml          # Completed phase outputs
+  - memory/state/phase.json        # Which phase we're in
+  - memory/state/execution.json    # Task-level progress
+  - memory/reports/*.json          # Completed phase outputs
         ↓
 claude -r (resume session)
         ↓
@@ -33,33 +33,13 @@ Orchestrator reads state, continues from last checkpoint
 
 ## Checkpoint Files
 
-### Phase Checkpoint: `memory/state/phase.yaml`
+### Phase Checkpoint: `memory/state/phase.json`
 
-```yaml
-workflow_id: string              # Unique workflow identifier
-started_at: ISO-8601
-last_updated: ISO-8601
-current_phase: REQUIREMENTS | ARCHITECTURE | IMPLEMENTATION | VERIFICATION | REFLECTION
-phase_status: pending | in_progress | complete | failed
-
-completed_phases:
-  - phase: REQUIREMENTS
-    completed_at: ISO-8601
-    output: memory/reports/demand.yaml
-  - phase: ARCHITECTURE
-    completed_at: ISO-8601
-    output: memory/reports/final_design.yaml
-
-user_checkpoints:
-  - phase: REQUIREMENTS
-    approved_at: ISO-8601
-  - phase: ARCHITECTURE
-    approved_at: ISO-8601
-
-interruption_safe: true          # Set false during critical writes
+```json
+{"workflow_id":"string","started_at":"ISO-8601","last_updated":"ISO-8601","current_phase":"REQUIREMENTS|ARCHITECTURE|IMPLEMENTATION|VERIFICATION|REFLECTION","phase_status":"pending|in_progress|complete|failed","completed_phases":[{"phase":"REQUIREMENTS","completed_at":"ISO-8601","output":"memory/reports/demand.json"}],"user_checkpoints":[{"phase":"REQUIREMENTS","approved_at":"ISO-8601"}],"interruption_safe":true}
 ```
 
-### Execution Checkpoint: `memory/state/execution.yaml`
+### Execution Checkpoint: `memory/state/execution.json`
 
 See executor agent for detailed schema with:
 - Task status tracking
@@ -72,7 +52,7 @@ See executor agent for detailed schema with:
 
 ```
 ON WORKFLOW START:
-  checkpoint = Read("memory/state/phase.yaml")
+  checkpoint = Read("memory/state/phase.json")
 
   IF checkpoint exists AND checkpoint.phase_status == "in_progress":
     → This is a RESUME
@@ -102,24 +82,24 @@ IF validation fails:
 RESUME LOGIC by phase:
 
 REQUIREMENTS (in_progress):
-  - Check if demand.yaml exists and is valid
+  - Check if demand.json exists and is valid
   - If valid: advance to ARCHITECTURE
   - If not: re-spawn PM agent
 
 ARCHITECTURE (in_progress):
   - Check for design files in memory/reports/designs/
-  - Check for final_design.yaml
+  - Check for final_design.json
   - If final exists: advance to IMPLEMENTATION
   - If designs exist but no final: spawn Roundtable
   - If no designs: re-spawn Architects
 
 IMPLEMENTATION (in_progress):
-  - Read execution.yaml
+  - Read execution.json
   - Run executor recovery checks
   - Continue execution loop
 
 VERIFICATION (in_progress):
-  - Check for verification.yaml
+  - Check for verification.json
   - If exists: advance to REFLECTION
   - If not: re-spawn QA
 
@@ -218,8 +198,8 @@ When starting fresh or after completion:
 ```
 Archive pattern:
   memory/state/.archive/{workflow_id}_{timestamp}/
-    - phase.yaml
-    - execution.yaml
+    - phase.json
+    - execution.json
 
 Keep last 5 archives, delete older
 ```
@@ -232,7 +212,7 @@ Keep last 5 archives, delete older
 ## Resume Check
 
 Before starting workflow:
-1. Check for existing phase.yaml
+1. Check for existing phase.json
 2. If exists and in_progress:
    - Show resume prompt to user
    - "Resume workflow from {phase}? [Y/n]"
@@ -247,7 +227,7 @@ Before starting workflow:
 
 Before returning:
 1. Write output file
-2. Update phase.yaml:
+2. Update phase.json:
    - Add to completed_phases
    - Advance current_phase
    - Set phase_status = complete

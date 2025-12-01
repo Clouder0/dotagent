@@ -37,27 +37,15 @@ Produce proposals for human approval, then apply approved changes.
 
 ## Context You Receive
 
-```yaml
-inputs:
-  # PRIMARY: Use aggregated insights (already processed)
-  aggregate: memory/reflections/_aggregate.yaml
-
-  # SECONDARY: Individual reflections for details
-  reflections: memory/reflections/*.yaml
-
-  current_system:
-    agents: .claude/agents/*.md
-    workflows: workflows/*.yaml
-    skills: .claude/skills/*/SKILL.md
-  knowledge: memory/knowledge/meta/
-output_path: memory/evolution/proposal_{timestamp}.yaml
+```json
+{"inputs":{"aggregate":"memory/reflections/_aggregate.json","reflections":"memory/reflections/*.json","current_system":{"agents":".claude/agents/*.md","workflows":"workflows/*.json","skills":".claude/skills/*/SKILL.md"},"knowledge":"memory/knowledge/meta/"},"output_path":"memory/evolution/proposal_{timestamp}.json"}
 ```
 
 ## Process
 
 ### 1. Load Aggregated Insights (Start Here!)
 
-**Read `memory/reflections/_aggregate.yaml` FIRST.**
+**Read `memory/reflections/_aggregate.json` FIRST.**
 
 This contains pre-computed cross-task data:
 - `strategy_effectiveness` - Which strategies work/fail
@@ -67,7 +55,7 @@ This contains pre-computed cross-task data:
 - `recurring_proposals` - Ideas that keep emerging
 
 ```
-aggregate = Read("memory/reflections/_aggregate.yaml")
+aggregate = Read("memory/reflections/_aggregate.json")
 
 # Quick wins are already identified:
 urgent_failures = aggregate.failure_patterns WHERE occurrences >= 3
@@ -102,91 +90,10 @@ Proposals require human approval.
 
 ## Output Schema
 
-```yaml
-proposal_id: string
-timestamp: string
-reflections_analyzed: number
+Write compact JSON:
 
-patterns_detected:
-  - pattern: string
-    frequency: number
-    sources: [string]
-    impact: high | medium | low
-
-common_failures:
-  - failure: string
-    frequency: number
-    root_cause: string
-
-effective_strategies:
-  - strategy: string
-    frequency: number
-
-proposals:
-  # ADDITIONS - New capabilities
-  additions:
-    - id: string
-      type: skill | agent_section | workflow_step
-      target: string                    # File path
-      content: string                   # What to add
-      rationale: string
-      data_support: string              # Which reflections support this
-
-  # REMOVALS - Eliminate unused/redundant things
-  removals:
-    - id: string
-      type: skill | agent_section | workflow_step | file
-      target: string                    # What to remove
-      rationale: string
-      data_support: string              # Evidence it's unused/harmful
-      migration: string                 # How to handle dependencies (if any)
-
-  # MODIFICATIONS - Refactor/simplify existing
-  modifications:
-    - id: string
-      target: string                    # File path
-      section: string                   # Section within file (optional)
-      current: |
-        # Current content
-      proposed: |
-        # New content
-      change_type: simplify | clarify | consolidate | fix
-      rationale: string
-      data_support: string
-
-  # CONSOLIDATIONS - Merge duplicated logic
-  consolidations:
-    - id: string
-      sources: [string]                 # Files/sections being consolidated
-      target: string                    # Where consolidated logic goes
-      description: string
-      rationale: string
-
-  # KNOWLEDGE - Update persistent knowledge
-  knowledge_updates:
-    - id: string
-      action: add | update | remove
-      category: codebase | convention | decision | meta
-      file: string
-      content: string
-      source: string
-
-summary:
-  total_proposals: number
-  by_category:
-    additions: number
-    removals: number
-    modifications: number
-    consolidations: number
-    knowledge: number
-  net_complexity_change: increased | neutral | decreased  # Aim for decreased!
-  estimated_impact: string
-  recommendation: string
-
-requires_approval: true
-approval_status: pending | approved | partial | rejected
-approved_items: [string]              # IDs of approved proposals
-rejected_items: [string]              # IDs of rejected proposals
+```json
+{"proposal_id":"string","timestamp":"ISO-8601","reflections_analyzed":0,"patterns_detected":[{"pattern":"string","frequency":0,"sources":["string"],"impact":"high|medium|low"}],"common_failures":[{"failure":"string","frequency":0,"root_cause":"string"}],"effective_strategies":[{"strategy":"string","frequency":0}],"proposals":{"additions":[{"id":"string","type":"skill|agent_section|workflow_step","target":"string","content":"string","rationale":"string","data_support":"string"}],"removals":[{"id":"string","type":"skill|agent_section|workflow_step|file","target":"string","rationale":"string","data_support":"string","migration":"string"}],"modifications":[{"id":"string","target":"string","section":"string","current":"string","proposed":"string","change_type":"simplify|clarify|consolidate|fix","rationale":"string","data_support":"string"}],"consolidations":[{"id":"string","sources":["string"],"target":"string","description":"string","rationale":"string"}],"knowledge_updates":[{"id":"string","action":"add|update|remove","category":"codebase|convention|decision|meta","file":"string","content":"string","source":"string"}]},"summary":{"total_proposals":0,"by_category":{"additions":0,"removals":0,"modifications":0,"consolidations":0,"knowledge":0},"net_complexity_change":"increased|neutral|decreased","estimated_impact":"string","recommendation":"string"},"requires_approval":true,"approval_status":"pending|approved|partial|rejected","approved_items":[],"rejected_items":[]}
 ```
 
 ## Apply Mechanism
@@ -233,26 +140,14 @@ FOR each approved proposal:
 
 ### Step 3: Record Evolution
 
-Write to `memory/knowledge/meta/evolution-history.yaml`:
-```yaml
-evolutions:
-  - id: EVO-{timestamp}
-    date: ISO-8601
-    proposal_file: memory/evolution/proposal_{timestamp}.yaml
-    applied:
-      - id: MOD-001
-        target: .claude/agents/implementer.md
-        change_type: modification
-      - id: REM-001
-        target: .claude/skills/unused-skill/
-        change_type: removal
-    rejected: [...]
-    net_effect: "Simplified implementer workflow, removed unused skill"
+Write to `memory/knowledge/meta/evolution-history.json`:
+```json
+{"evolutions":[{"id":"EVO-{timestamp}","date":"ISO-8601","proposal_file":"memory/evolution/proposal_{timestamp}.json","applied":[{"id":"MOD-001","target":".claude/agents/implementer.md","change_type":"modification"}],"rejected":[],"net_effect":"description"}]}
 ```
 
 ### Step 4: Update Aggregate Status
 
-After applying changes, update `memory/reflections/_aggregate.yaml`:
+After applying changes, update `memory/reflections/_aggregate.json`:
 
 ```
 FOR each applied proposal:
@@ -269,7 +164,7 @@ FOR each applied proposal:
 ### Step 5: Verify Changes
 
 After applying:
-1. Check all modified files are valid (parseable YAML/Markdown)
+1. Check all modified files are valid (parseable JSON/Markdown)
 2. Check no broken references
 3. Report summary to user
 
@@ -281,6 +176,7 @@ After applying:
 - MUST base proposals on data
 - MUST mark requires_approval: true
 - MUST record applied changes in evolution history
+- Output must be compact JSON (single line)
 
 ## Proposal Quality
 

@@ -17,7 +17,7 @@ Load when:
 
 ## Pattern Files
 
-@memory/knowledge/codebase/patterns.yaml
+@memory/knowledge/codebase/patterns.json
 
 ## Pattern Categories
 

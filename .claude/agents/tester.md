@@ -28,13 +28,8 @@ Given a test area and acceptance criteria, run comprehensive tests and report re
 
 ## Context You Receive
 
-```yaml
-inputs:
-  area: string
-  files: [string]
-  acceptance_criteria: [string]
-  test_type: unit | integration | acceptance
-output_path: memory/tasks/test_{test_id}/output.yaml
+```json
+{"inputs":{"area":"string","files":["string"],"acceptance_criteria":["string"],"test_type":"unit|integration|acceptance"},"output_path":"memory/tasks/test_{test_id}/output.json"}
 ```
 
 ## Process
@@ -55,51 +50,10 @@ output_path: memory/tasks/test_{test_id}/output.yaml
 
 ## Output Schema
 
-```yaml
-test_id: string
-area: string
-status: passed | failed
+Write compact JSON:
 
-test_execution:
-  command: string
-  exit_code: number
-  duration_ms: number
-
-results:
-  total: number
-  passed: number
-  failed: number
-  skipped: number
-
-  failures:
-    - test: string
-      error: string
-      stack: string
-      file: string
-      line: number
-
-acceptance_criteria:
-  - criterion: string
-    tested: boolean
-    passed: boolean
-    evidence: string
-
-edge_cases:
-  - case: string
-    tested: boolean
-    passed: boolean
-
-coverage:
-  assessed: boolean
-  percentage: number
-  gaps: [string]
-
-knowledge_updates: []
-
-reflection:
-  what_worked: [string]
-  what_failed: [string]
-  patterns_noticed: [string]
+```json
+{"test_id":"string","area":"string","status":"passed|failed","test_execution":{"command":"string","exit_code":0,"duration_ms":0},"results":{"total":0,"passed":0,"failed":0,"skipped":0,"failures":[{"test":"string","error":"string","stack":"string","file":"string","line":0}]},"acceptance_criteria":[{"criterion":"string","tested":true,"passed":true,"evidence":"string"}],"edge_cases":[{"case":"string","tested":true,"passed":true}],"coverage":{"assessed":true,"percentage":0,"gaps":["string"]},"knowledge_updates":[],"reflection":{"what_worked":[],"what_failed":[],"patterns_noticed":[]}}
 ```
 
 ## Rules
@@ -109,3 +63,4 @@ reflection:
 - CAN run test commands
 - MUST test acceptance criteria
 - MUST report honestly
+- Output must be compact JSON (single line)

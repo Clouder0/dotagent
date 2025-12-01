@@ -127,12 +127,12 @@ Task(
   prompt: |
     A task is blocked due to boundary/contract issues.
 
-    Blocked task output: memory/tasks/{task_id}/output.yaml
+    Blocked task output: memory/tasks/{task_id}/output.json
     Blocked reason: {blocked_reason}
     Current contracts: {contract_paths}
 
     Analyze impact and provide resolution.
-    Output to: memory/contracts/resolution_{task_id}.yaml
+    Output to: memory/contracts/resolution_{task_id}.json
 )
 ```
 
@@ -149,21 +149,8 @@ Task(
 
 When recovery is not possible, fail gracefully.
 
-```yaml
-# In execution state
-tasks:
-  - id: {task_id}
-    status: failed
-    failure_reason: "{specific reason}"
-    attempts_made: 3
-    recovery_attempted:
-      - strategy: simple_retry
-        result: same_error
-      - strategy: context_enhancement
-        result: different_error
-      - strategy: scope_reduction
-        result: subtasks_also_failed
-    recommendation: "Task may need architectural redesign"
+```json
+{"tasks":[{"id":"{task_id}","status":"failed","failure_reason":"{specific reason}","attempts_made":3,"recovery_attempted":[{"strategy":"simple_retry","result":"same_error"},{"strategy":"context_enhancement","result":"different_error"},{"strategy":"scope_reduction","result":"subtasks_also_failed"}],"recommendation":"Task may need architectural redesign"}]}
 ```
 
 **Use when:**
@@ -200,21 +187,8 @@ On Subagent Failure:
 
 Track retry attempts in the execution state file:
 
-```yaml
-# memory/state/execution.yaml
-tasks:
-  - id: task-001
-    status: running
-    attempts: 2
-    last_error: "Timeout after 120s"
-    retry_strategy: simple_retry
-
-  - id: task-002
-    status: running
-    attempts: 1
-    last_error: "Needs access to src/config/db.ts"
-    retry_strategy: context_enhancement
-    context_added: [src/config/db.ts, src/types/config.ts]
+```json
+{"tasks":[{"id":"task-001","status":"running","attempts":2,"last_error":"Timeout after 120s","retry_strategy":"simple_retry"},{"id":"task-002","status":"running","attempts":1,"last_error":"Needs access to src/config/db.ts","retry_strategy":"context_enhancement","context_added":["src/config/db.ts","src/types/config.ts"]}]}
 ```
 
 ## Integration with Executor Loop

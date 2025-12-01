@@ -97,17 +97,11 @@ REQUIREMENTS → ARCHITECTURE → IMPLEMENTATION → VERIFICATION → REFLECTION
 
 EVERY agent output MUST include (load `Skill(skill: "reflect-on-work")`):
 
-```yaml
-knowledge_updates:
-  - category: codebase | convention | decision | gotcha
-    content: string
-    confidence: certain | likely | uncertain
-
-reflection:
-  what_worked: [string]
-  what_failed: [string]
-  patterns_noticed: [string]
+```json
+{"knowledge_updates":[{"category":"codebase|convention|decision|gotcha","content":"string","confidence":"certain|likely|uncertain"}],"reflection":{"what_worked":["string"],"what_failed":["string"],"patterns_noticed":["string"]}}
 ```
+
+All outputs use **compact JSON** (single line, no extra whitespace).
 
 ## Spawning Subagents
 
@@ -147,12 +141,12 @@ memory/
 ├── reports/          # Phase outputs
 ├── contracts/        # Materialized contracts (from architect design)
 ├── tasks/            # Task workspaces
-├── reflections/      # Task learnings + _aggregate.yaml
+├── reflections/      # Task learnings + _aggregate.json
 └── knowledge/        # Persistent knowledge
     ├── codebase/     # architecture, conventions, patterns, gotchas
     └── decisions/    # Past decisions
 
-schemas/              # Output validation (incl. aggregate-insights.schema.yaml)
+schemas/              # Output validation (JSON Schema files: *.schema.json)
 ```
 
 ## Skill Loading Pattern

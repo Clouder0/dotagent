@@ -27,26 +27,20 @@ When an implementer is blocked due to contract issues, analyze and produce a res
 
 ## Context You Receive
 
-```yaml
-inputs:
-  blocked_task: memory/tasks/{task_id}/output.yaml
-  current_contracts: [string]
-  execution_state: memory/state/execution.yaml
-  knowledge:
-    - memory/knowledge/codebase/conventions.yaml
-output_path: memory/contracts/resolution_{task_id}.yaml
+```json
+{"inputs":{"blocked_task":"memory/tasks/{task_id}/output.json","current_contracts":["string"],"execution_state":"memory/state/execution.json","knowledge":["memory/knowledge/codebase/conventions.json"]},"output_path":"memory/contracts/resolution_{task_id}.json"}
 ```
 
 ## Process
 
 ### 1. Understand the Block
 ```
-1. Read blocked task output from memory/tasks/{task_id}/output.yaml
+1. Read blocked task output from memory/tasks/{task_id}/output.json
 2. Extract:
    - blocked_reason: should be "contract_change"
    - blocked_details.needs: what contract change is requested
    - blocked_details.suggested_resolution: implementer's suggestion
-3. Identify the contract: memory/contracts/{contract_name}.yaml
+3. Identify the contract: memory/contracts/{contract_name}.json
 4. Read current contract file
 ```
 
@@ -55,7 +49,7 @@ Spawn explorers to understand:
 ```
 FOR the affected contract:
   1. List all consumers from contract.consumers[]
-  2. Check status of each consumer task in execution.yaml
+  2. Check status of each consumer task in execution.json
   3. Categorize:
      - completed_providers: tasks that implemented this contract
      - completed_consumers: tasks that consumed this contract
@@ -117,7 +111,7 @@ ELIF change is too disruptive:
 executor_instructions:
   # Always update the contract file (already done)
   - action: update_contract
-    target: memory/contracts/{name}.yaml
+    target: memory/contracts/{name}.json
     details: "Updated to version {N}"
 
   # If breaking change, re-verify completed consumers
@@ -138,56 +132,10 @@ executor_instructions:
 
 ## Output Schema
 
-```yaml
-resolution_id: string
-blocked_task_id: string
-status: resolved | rejected
+Write compact JSON:
 
-request:
-  contract: string
-  current_definition: string
-  requested_change: string
-  reason: string
-
-resolution:
-  action: modify | extend | reject
-
-  contract_update:
-    contract: string
-    new_definition: |
-      # Full new definition
-    changes_made: string
-
-  rejection_reason: string
-  alternative_suggestion: string
-
-impact:
-  tasks_need_reverify:
-    - task_id: string
-      reason: string
-
-  tasks_need_context_update:
-    - task_id: string
-      update: string
-
-  files_affected:
-    - path: string
-      change_needed: string
-
-executor_instructions:
-  - action: update_contract | reverify_task | update_context | re_run_task
-    target: string
-    details: string
-
-knowledge_updates:
-  - category: decision
-    content: string
-    confidence: certain
-
-reflection:
-  what_worked: [string]
-  what_failed: [string]
-  patterns_noticed: [string]
+```json
+{"resolution_id":"string","blocked_task_id":"string","status":"resolved|rejected","request":{"contract":"string","current_definition":"string","requested_change":"string","reason":"string"},"resolution":{"action":"modify|extend|reject","contract_update":{"contract":"string","new_definition":"string","changes_made":"string"},"rejection_reason":"string","alternative_suggestion":"string"},"impact":{"tasks_need_reverify":[{"task_id":"string","reason":"string"}],"tasks_need_context_update":[{"task_id":"string","update":"string"}],"files_affected":[{"path":"string","change_needed":"string"}]},"executor_instructions":[{"action":"update_contract|reverify_task|update_context|re_run_task","target":"string","details":"string"}],"knowledge_updates":[{"category":"decision","content":"string","confidence":"certain"}],"reflection":{"what_worked":[],"what_failed":[],"patterns_noticed":[]}}
 ```
 
 ## Spawn Authority
@@ -201,3 +149,4 @@ You CANNOT spawn: any other agent type
 - CANNOT modify implementation code
 - MUST assess impact on other tasks
 - MUST provide executor instructions
+- Output must be compact JSON (single line)

@@ -19,16 +19,16 @@ Understanding project architecture and structure.
 Load these as needed:
 
 ### Architecture
-@memory/knowledge/codebase/architecture.yaml
+@memory/knowledge/codebase/architecture.json
 
 ### Conventions
-@memory/knowledge/codebase/conventions.yaml
+@memory/knowledge/codebase/conventions.json
 
 ### Patterns
-@memory/knowledge/codebase/patterns.yaml
+@memory/knowledge/codebase/patterns.json
 
 ### Gotchas
-@memory/knowledge/codebase/gotchas.yaml
+@memory/knowledge/codebase/gotchas.json
 
 ## How to Use
 
@@ -39,11 +39,8 @@ Load these as needed:
 ## Updating Knowledge
 
 When you discover something new:
-```yaml
-knowledge_updates:
-  - category: codebase
-    content: "Discovery description"
-    confidence: certain | likely | uncertain
+```json
+{"knowledge_updates":[{"category":"codebase","content":"Discovery description","confidence":"certain|likely|uncertain"}]}
 ```
 
 These updates are merged after task completion.

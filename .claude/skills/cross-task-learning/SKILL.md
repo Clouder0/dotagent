@@ -25,30 +25,12 @@ Individual reflections capture task-specific learnings. Cross-task learning aggr
 
 ## Aggregate File
 
-Location: `memory/reflections/_aggregate.yaml`
+Location: `memory/reflections/_aggregate.json`
 
-```yaml
-last_updated: ISO-8601
-tasks_analyzed: 15
+Example structure (compact JSON):
 
-strategy_effectiveness:
-  - strategy: "Spawn parallel explorers for context"
-    uses: 12
-    successes: 10
-    effectiveness_score: 0.83
-    notes: "Works well for unfamiliar codebases"
-
-failure_patterns:
-  - pattern: "Contract conflicts in parallel implementation"
-    occurrences: 4
-    severity: high
-    status: active
-
-skill_candidates:
-  - pattern: "Read → Explore → Implement → Test → Verify"
-    frequency: 8
-    effectiveness: high
-    proposed_skill_name: "implementation-cycle"
+```json
+{"last_updated":"ISO-8601","tasks_analyzed":15,"strategy_effectiveness":[{"strategy":"Spawn parallel explorers for context","uses":12,"successes":10,"effectiveness_score":0.83,"notes":"Works well for unfamiliar codebases"}],"failure_patterns":[{"pattern":"Contract conflicts in parallel implementation","occurrences":4,"severity":"high","status":"active"}],"skill_candidates":[{"pattern":"Read → Explore → Implement → Test → Verify","frequency":8,"effectiveness":"high","proposed_skill_name":"implementation-cycle"}]}
 ```
 
 ## Update Protocol (for Reflector)
@@ -56,7 +38,7 @@ skill_candidates:
 After writing individual reflection, update aggregate:
 
 ```
-1. Read current _aggregate.yaml
+1. Read current _aggregate.json
 2. Read the reflection just written
 
 3. Update task_history:
@@ -124,7 +106,7 @@ After writing individual reflection, update aggregate:
 
 11. Increment tasks_analyzed
 12. Update last_updated
-13. Write updated _aggregate.yaml
+13. Write updated _aggregate.json (compact JSON)
 ```
 
 ## Similarity Matching
@@ -190,7 +172,7 @@ recurring_discoveries
 
 The evolver should:
 
-1. Read `_aggregate.yaml` FIRST (not individual reflections)
+1. Read `_aggregate.json` FIRST (not individual reflections)
 2. Use aggregated data for proposal prioritization:
    - High-occurrence failure patterns → High priority
    - High-frequency skill candidates → Medium priority

@@ -29,16 +29,8 @@ Skill(skill: "lint")               # Project lint/typecheck commands
 
 ## Context
 
-```yaml
-inputs:
-  task:
-    id: string
-    description: string
-  contracts: [string]      # Paths to contract files in memory/contracts/
-  boundaries:
-    owns: [string]         # CAN modify
-    reads: [string]        # Reference only
-output_path: memory/tasks/{task_id}/output.yaml
+```json
+{"inputs":{"task":{"id":"string","description":"string"},"contracts":["string"],"boundaries":{"owns":["string"],"reads":["string"]}},"output_path":"memory/tasks/{task_id}/output.json"}
 ```
 
 ## Contract Handling
@@ -57,15 +49,8 @@ FOR each contract_path in inputs.contracts:
 ```
 
 **If contract is insufficient:**
-```yaml
-status: blocked
-blocked_reason: contract_change
-blocked_details:
-  description: "Need to add X method to contract"
-  needs: |
-    Additional method:
-    findByEmail(email: string): Promise<User | null>
-  suggested_resolution: "Add findByEmail to UserRepository contract"
+```json
+{"status":"blocked","blocked_reason":"contract_change","blocked_details":{"description":"Need to add X method to contract","needs":"Additional method: findByEmail(email: string): Promise<User | null>","suggested_resolution":"Add findByEmail to UserRepository contract"}}
 ```
 
 ## Process
@@ -80,13 +65,13 @@ blocked_details:
 **Before writing output, validate against schema:**
 ```bash
 # Write to temp file
-Write(memory/tasks/{task_id}/output.yaml.tmp, output_content)
+Write(memory/tasks/{task_id}/output.json.tmp, output_content)
 
 # Validate
-./scripts/validate.sh task-output memory/tasks/{task_id}/output.yaml.tmp
+./scripts/validate.sh task-output memory/tasks/{task_id}/output.json.tmp
 
 # If valid, move to final location
-mv memory/tasks/{task_id}/output.yaml.tmp memory/tasks/{task_id}/output.yaml
+mv memory/tasks/{task_id}/output.json.tmp memory/tasks/{task_id}/output.json
 ```
 
 If validation fails, fix the output and retry (max 3 attempts).
@@ -100,24 +85,10 @@ Write code → Write tests → Run tests → Fix → Lint → Fix → Continue
 
 ## Output
 
-```yaml
-task_id: string
-status: pre_complete | blocked | failed
+Write compact JSON:
 
-# If pre_complete:
-files_modified: [...]
-tests_written: [...]
-tests_run: { all_passed, results }
-lint_status: passed | failed
-typecheck_status: passed | failed
-
-# If blocked (see file-boundaries skill):
-blocked_reason: contract_change | boundary_violation | dependency_issue
-blocked_details: { description, needs, suggested_resolution }
-
-# REQUIRED
-knowledge_updates: [...]
-reflection: { what_worked, what_failed, patterns_noticed }
+```json
+{"task_id":"string","status":"pre_complete|blocked|failed","files_modified":[{"path":"string","change_type":"created|modified","summary":"string"}],"tests_written":[{"path":"string","coverage":"string"}],"tests_run":{"all_passed":true,"results":[{"name":"string","status":"passed|failed"}]},"lint_status":"passed|failed","typecheck_status":"passed|failed","knowledge_updates":[],"reflection":{"what_worked":[],"what_failed":[],"patterns_noticed":[]}}
 ```
 
 ## Spawn Authority
@@ -130,3 +101,4 @@ reflection: { what_worked, what_failed, patterns_noticed }
 - Cannot skip self-testing
 - Cannot change contracts (report BLOCKED)
 - Must report honestly
+- Output must be compact JSON (single line)

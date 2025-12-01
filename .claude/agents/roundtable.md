@@ -25,13 +25,8 @@ Given multiple architectural designs, synthesize the best elements, identify tra
 
 ## Context You Receive
 
-```yaml
-inputs:
-  demand: memory/reports/demand.yaml
-  designs: memory/reports/designs/*.yaml
-  knowledge:
-    - memory/knowledge/decisions/*.yaml
-output_path: memory/reports/final_design.yaml
+```json
+{"inputs":{"demand":"memory/reports/demand.json","designs":"memory/reports/designs/*.json","knowledge":["memory/knowledge/decisions/*.json"]},"output_path":"memory/reports/final_design.json"}
 ```
 
 ## Process
@@ -74,93 +69,10 @@ Produce final design document with:
 
 ## Output Schema
 
-```yaml
-design_id: string
-title: string
-summary: string
+Write compact JSON:
 
-designs_reviewed:
-  - id: string
-    summary: string
-    strengths: [string]
-    weaknesses: [string]
-
-synthesis:
-  common_ground: [string]
-  key_decisions:
-    - decision: string
-      options: [string]
-      chosen: string
-      rationale: string
-  merged_from: [string]
-
-approach:
-  description: string
-  rationale: string
-
-components:
-  - name: string
-    responsibility: string
-    interfaces:
-      - name: string
-        signature: string
-        description: string
-    new: boolean
-
-changes:
-  - file: string
-    change_type: create | modify | delete
-    description: string
-    complexity: low | medium | high
-
-contracts:
-  - name: string
-    description: string
-    definition: |
-      # Full contract definition
-    consumers: [string]
-    producers: [string]
-
-risks:
-  - risk: string
-    mitigation: string
-
-execution_plan:
-  setup:
-    - action: define_contract
-      contract: string
-      file: string
-  tasks:
-    - id: string
-      description: string
-      type: implementer
-      model: haiku | sonnet | opus
-      inputs:
-        contracts: [string]
-        context_files: [string]
-      boundaries:
-        owns: [string]
-        reads: [string]
-      depends_on: [string]
-      outputs: [string]
-  parallel_groups:
-    - group: 1
-      tasks: [string]
-
-user_approval:
-  approved: boolean
-  feedback: string
-  modifications_made: [string]
-
-knowledge_updates:
-  - category: decision
-    content: string
-    confidence: certain
-
-reflection:
-  what_worked: [string]
-  what_failed: [string]
-  patterns_noticed: [string]
+```json
+{"design_id":"string","title":"string","summary":"string","designs_reviewed":[{"id":"string","summary":"string","strengths":["string"],"weaknesses":["string"]}],"synthesis":{"common_ground":["string"],"key_decisions":[{"decision":"string","options":["string"],"chosen":"string","rationale":"string"}],"merged_from":["string"]},"approach":{"description":"string","rationale":"string"},"components":[{"name":"string","responsibility":"string","interfaces":[{"name":"string","signature":"string","description":"string"}],"new":true}],"changes":[{"file":"string","change_type":"create|modify|delete","description":"string","complexity":"low|medium|high"}],"contracts":[{"name":"string","description":"string","definition":"string","consumers":["string"],"producers":["string"]}],"risks":[{"risk":"string","mitigation":"string"}],"execution_plan":{"setup":[{"action":"define_contract","contract":"string","file":"string"}],"tasks":[{"id":"string","description":"string","type":"implementer","model":"haiku|sonnet|opus","inputs":{"contracts":["string"],"context_files":["string"]},"boundaries":{"owns":["string"],"reads":["string"]},"depends_on":["string"],"outputs":["string"]}],"parallel_groups":[{"group":1,"tasks":["string"]}]},"user_approval":{"approved":true,"feedback":"string","modifications_made":["string"]},"knowledge_updates":[{"category":"decision","content":"string","confidence":"certain"}],"reflection":{"what_worked":[],"what_failed":[],"patterns_noticed":[]}}
 ```
 
 ## Spawn Authority
@@ -175,3 +87,4 @@ You CANNOT spawn any agents (synthesis is your job)
 - MUST produce complete execution plan
 - MUST define all contracts fully
 - MUST record the decision in knowledge_updates
+- Output must be compact JSON (single line)

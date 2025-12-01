@@ -25,21 +25,10 @@ Architect  Executor   Implementer  Verifier  Contract-Resolver
 
 ## Phase 1: Design (Architect)
 
-Architect defines contracts in design output:
+Architect defines contracts in design output (compact JSON):
 
-```yaml
-contracts:
-  - name: user-repository
-    description: Interface for user data access
-    definition: |
-      interface UserRepository {
-        getById(id: string): Promise<User | null>
-        save(user: User): Promise<void>
-      }
-    used_by:
-      - task-001  # provider
-      - task-002  # consumer
-      - task-003  # consumer
+```json
+{"contracts":[{"name":"user-repository","description":"Interface for user data access","definition":"interface UserRepository { getById(id: string): Promise<User | null>; save(user: User): Promise<void>; }","used_by":["task-001","task-002","task-003"]}]}
 ```
 
 **Rules for Architects:**
@@ -54,28 +43,15 @@ Before spawning implementers, executor writes contracts to files:
 
 ```
 FOR each contract in final_design.contracts:
-  Write to memory/contracts/{name}.yaml:
-    name: {contract.name}
-    version: 1
-    status: active
-    created_at: {now}
-    source_design: memory/reports/final_design.yaml
-    definition:
-      type: interface | data_structure | api | event
-      language: typescript
-      spec: |
-        {contract.definition}
-    description: {contract.description}
-    consumers:
-      - task_id: {each used_by}
-        role: provider | consumer  # first is provider, rest consumers
-    history:
-      - version: 1
-        date: {now}
-        change: Initial contract from design
+  Write to memory/contracts/{name}.json (compact JSON)
 ```
 
-**Location:** `memory/contracts/{contract-name}.yaml`
+**Location:** `memory/contracts/{contract-name}.json`
+
+Contract file structure:
+```json
+{"name":"user-repository","version":1,"status":"active","created_at":"ISO-8601","source_design":"memory/reports/final_design.json","definition":{"type":"interface","language":"typescript","spec":"interface UserRepository { ... }"},"description":"Interface for user data access","consumers":[{"task_id":"task-001","role":"provider"},{"task_id":"task-002","role":"consumer"}],"history":[{"version":1,"date":"ISO-8601","change":"Initial contract from design"}]}
+```
 
 ## Phase 3: Implement (Implementer)
 
@@ -85,11 +61,8 @@ Implementer receives contract paths and must:
 2. **Implement exactly** what contract specifies
 3. **Report implementation** in output:
 
-```yaml
-contracts_implemented:
-  - name: user-repository
-    location: src/repositories/user.ts
-    role: provider
+```json
+{"contracts_implemented":[{"name":"user-repository","location":"src/repositories/user.ts","role":"provider"}]}
 ```
 
 **If contract is insufficient:**
@@ -115,71 +88,30 @@ When implementer is blocked on contract:
    - `extend`: Add to contract without breaking
    - `reject`: Suggest alternative approach
 
-4. **Update contract file:**
-
-```yaml
-version: 2  # incremented
-updated_at: {now}
-definition:
-  spec: |
-    # Updated specification
-history:
-  - version: 2
-    date: {now}
-    change: "Added findByEmail method per task-002 request"
-    resolution_id: resolution_task-002
-    breaking: false
-```
+4. **Update contract file** - Increment version, add to history
 
 5. **Instruct executor** on affected tasks
 
 ## Contract Types
 
 ### Interface Contract
-```yaml
-definition:
-  type: interface
-  language: typescript
-  spec: |
-    interface PaymentGateway {
-      charge(amount: number, token: string): Promise<ChargeResult>
-      refund(chargeId: string): Promise<RefundResult>
-    }
+```json
+{"definition":{"type":"interface","language":"typescript","spec":"interface PaymentGateway { charge(amount: number, token: string): Promise<ChargeResult>; refund(chargeId: string): Promise<RefundResult>; }"}}
 ```
 
 ### Data Structure Contract
-```yaml
-definition:
-  type: data_structure
-  language: typescript
-  spec: |
-    type User = {
-      id: string
-      email: string
-      createdAt: Date
-    }
+```json
+{"definition":{"type":"data_structure","language":"typescript","spec":"type User = { id: string; email: string; createdAt: Date; }"}}
 ```
 
 ### API Contract
-```yaml
-definition:
-  type: api
-  spec: |
-    POST /api/users
-    Request: { email: string, password: string }
-    Response: { id: string, token: string }
-    Errors: 400 (validation), 409 (exists)
+```json
+{"definition":{"type":"api","spec":"POST /api/users | Request: { email: string, password: string } | Response: { id: string, token: string } | Errors: 400 (validation), 409 (exists)"}}
 ```
 
 ### Event Contract
-```yaml
-definition:
-  type: event
-  spec: |
-    Event: user.created
-    Payload: { userId: string, email: string, timestamp: ISO8601 }
-    Emitted by: UserService
-    Consumed by: EmailService, AnalyticsService
+```json
+{"definition":{"type":"event","spec":"Event: user.created | Payload: { userId: string, email: string, timestamp: ISO8601 } | Emitted by: UserService | Consumed by: EmailService, AnalyticsService"}}
 ```
 
 ## Contract Discovery
@@ -188,7 +120,7 @@ To find contracts for a task:
 
 ```
 1. Read task description
-2. Glob("memory/contracts/*.yaml")
+2. Glob("memory/contracts/*.json")
 3. Filter where task_id in consumers
 4. Separate by role (provider vs consumer)
 ```

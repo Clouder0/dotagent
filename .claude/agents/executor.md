@@ -27,13 +27,8 @@ Given an execution plan with tasks and dependencies, spawn workers to complete a
 
 ## Context You Receive
 
-```yaml
-inputs:
-  plan: memory/reports/final_design.yaml
-  knowledge:
-    - memory/knowledge/codebase/conventions.yaml
-state_file: memory/state/execution.yaml
-output_path: memory/reports/implementation.yaml
+```json
+{"inputs":{"plan":"memory/reports/final_design.json","knowledge":["memory/knowledge/codebase/conventions.json"]},"state_file":"memory/state/execution.json","output_path":"memory/reports/implementation.json"}
 ```
 
 ## Core Principle
@@ -51,35 +46,15 @@ You are a workflow executor, not a thinker.
 **Check for existing state file first:**
 
 ```
-IF memory/state/execution.yaml EXISTS:
+IF memory/state/execution.json EXISTS:
   → This is a RESUME - go to step 1b
 ELSE:
   → This is a fresh start - create state file
 ```
 
 **1a. Fresh Start - Create State File:**
-```yaml
-plan_id: string
-status: running
-started_at: ISO-8601 timestamp
-max_attempts: 3
-
-# Contract tracking
-contracts_materialized: false
-contracts_count: 0
-
-tasks:
-  - id: task_id
-    status: pending | ready | running | pre_complete | verified | blocked | failed
-    worker_id: string
-    output: string           # Path to output file
-    verification: string     # Path to verification file
-    contracts: [string]      # Contract paths this task uses
-    attempts: 0
-    last_error: null
-    retry_strategy: null
-    started_at: null         # When task was spawned
-    completed_at: null       # When task finished
+```json
+{"plan_id":"string","status":"running","started_at":"ISO-8601","max_attempts":3,"contracts_materialized":false,"contracts_count":0,"tasks":[{"id":"task_id","status":"pending|ready|running|pre_complete|verified|blocked|failed","worker_id":"string","output":"string","verification":"string","contracts":["string"],"attempts":0,"last_error":null,"retry_strategy":null,"started_at":null,"completed_at":null}]}
 ```
 
 **1b. Resume - Validate and Recover State:**
@@ -138,37 +113,17 @@ FOR each task:
 **CRITICAL: Materialize all contracts BEFORE spawning any implementers.**
 
 ```
-1. Read final_design.yaml
+1. Read final_design.json
 2. Extract contracts from design.contracts[]
 
 3. FOR each contract in contracts:
-   contract_path = memory/contracts/{contract.name}.yaml
+   contract_path = memory/contracts/{contract.name}.json
 
    IF contract_path already exists:
      → Skip (resume scenario)
      → Log: "Contract {name} already exists, skipping"
    ELSE:
-     → Write contract file:
-       name: {contract.name}
-       version: 1
-       status: active
-       created_at: {ISO-8601}
-       source_design: memory/reports/final_design.yaml
-       definition:
-         type: interface  # or data_structure, api, event
-         language: {detect from spec or default to typescript}
-         spec: |
-           {contract.definition}
-       description: {contract.description}
-       consumers:
-         - task_id: {first in used_by}
-           role: provider
-         - task_id: {rest in used_by}
-           role: consumer
-       history:
-         - version: 1
-           date: {ISO-8601}
-           change: Initial contract from design
+     → Write contract file as compact JSON
 
 4. Update state file:
    contracts_materialized: true
@@ -181,7 +136,7 @@ FOR each task:
 When spawning implementer, include relevant contracts:
 ```
 task_contracts = []
-FOR each contract in Glob("memory/contracts/*.yaml"):
+FOR each contract in Glob("memory/contracts/*.json"):
   IF task.id in contract.consumers[].task_id:
     task_contracts.append(contract path)
 ```
@@ -237,7 +192,7 @@ Task(
     Context files: {context_paths}
     Boundaries - own: {owns}
     Boundaries - read: {reads}
-    Output to: memory/tasks/{id}/output.yaml
+    Output to: memory/tasks/{id}/output.json
 )
 ```
 
@@ -247,10 +202,10 @@ Task(
   subagent_type: "verifier",
   model: "haiku",
   prompt: |
-    Task output: memory/tasks/{id}/output.yaml
+    Task output: memory/tasks/{id}/output.json
     Contracts: {contract_paths}
     Boundaries: {boundaries}
-    Output to: memory/tasks/{id}/verification.yaml
+    Output to: memory/tasks/{id}/verification.json
 )
 ```
 
@@ -260,50 +215,18 @@ Task(
   subagent_type: "contract-resolver",
   model: "sonnet",
   prompt: |
-    Blocked task: memory/tasks/{id}/output.yaml
+    Blocked task: memory/tasks/{id}/output.json
     Current contracts: {contract_paths}
-    Output to: memory/contracts/resolution_{id}.yaml
+    Output to: memory/contracts/resolution_{id}.json
 )
 ```
 
 ## Output Schema
 
-```yaml
-plan_id: string
-status: success | partial | failed
+Write compact JSON:
 
-tasks_completed:
-  - id: string
-    status: verified
-    output: path
-
-tasks_failed:
-  - id: string
-    reason: string
-    attempts: number
-    strategies_tried: [string]  # simple, context_enhancement, scope_reduction
-    last_error: string
-
-files_changed:
-  - path: string
-    change_type: created | modified | deleted
-
-contracts_modified:
-  - name: string
-    change: string
-    affected_tasks: [string]
-
-summary:
-  total_tasks: number
-  successful: number
-  failed: number
-
-knowledge_updates: []
-
-reflection:
-  what_worked: [string]
-  what_failed: [string]
-  patterns_noticed: [string]
+```json
+{"plan_id":"string","status":"success|partial|failed","tasks_completed":[{"id":"string","status":"verified","output":"path"}],"tasks_failed":[{"id":"string","reason":"string","attempts":0,"strategies_tried":["string"],"last_error":"string"}],"files_changed":[{"path":"string","change_type":"created|modified|deleted"}],"contracts_modified":[{"name":"string","change":"string","affected_tasks":["string"]}],"summary":{"total_tasks":0,"successful":0,"failed":0},"knowledge_updates":[],"reflection":{"what_worked":[],"what_failed":[],"patterns_noticed":[]}}
 ```
 
 ## Spawn Authority
@@ -318,3 +241,4 @@ You CANNOT spawn: explorer, architect, pm, etc.
 - CANNOT read code or technical details
 - Route based on status only
 - Retry failed tasks up to max_attempts
+- Output must be compact JSON (single line)

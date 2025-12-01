@@ -12,33 +12,26 @@ Pattern for ensuring outputs match required schemas using automated validation.
 
 - Before writing final output file
 - After completing a task
-- When producing structured YAML output
+- When producing structured JSON output
 
 ## Quick Reference
 
 **Validate before writing:**
 ```bash
-# Using validation script
 ./scripts/validate.sh <schema_name> <file_path>
-
-# Direct command (uvx)
-uvx check-jsonschema --schemafile schemas/<name>.schema.yaml <file>
-
-# Direct command (bunx + yq)
-yq -o=json <file> | bunx ajv-cli validate -s <(yq -o=json schemas/<name>.schema.yaml) -d /dev/stdin
 ```
 
 ## Available Schemas
 
 | Schema | Used By | Output Path |
 |--------|---------|-------------|
-| `demand` | PM | `memory/reports/demand.yaml` |
-| `design` | Architect | `memory/reports/designs/*.yaml` |
-| `task-output` | Implementer | `memory/tasks/*/output.yaml` |
-| `verification` | Verifier | `memory/tasks/*/verification.yaml` |
-| `reflection` | Reflector | `memory/reflections/*.yaml` |
-| `evolution-proposal` | Evolver | `memory/evolution/*.yaml` |
-| `contract` | Executor | `memory/contracts/*.yaml` |
+| `demand` | PM | `memory/reports/demand.json` |
+| `design` | Architect | `memory/reports/designs/*.json` |
+| `task-output` | Implementer | `memory/tasks/*/output.json` |
+| `verification` | Verifier | `memory/tasks/*/verification.json` |
+| `reflection` | Reflector | `memory/reflections/*.json` |
+| `evolution-proposal` | Evolver | `memory/evolution/*.json` |
+| `contract` | Executor | `memory/contracts/*.json` |
 
 ## Validation Process
 
@@ -46,33 +39,30 @@ yq -o=json <file> | bunx ajv-cli validate -s <(yq -o=json schemas/<name>.schema.
 
 Based on your agent role:
 ```
-PM agent          → demand.schema.yaml
-Architect agent   → design.schema.yaml
-Implementer agent → task-output.schema.yaml
-Verifier agent    → verification.schema.yaml
-Reflector agent   → reflection.schema.yaml
-Evolver agent     → evolution-proposal.schema.yaml
+PM agent          → demand.schema.json
+Architect agent   → design.schema.json
+Implementer agent → task-output.schema.json
+Verifier agent    → verification.schema.json
+Reflector agent   → reflection.schema.json
+Evolver agent     → evolution-proposal.schema.json
 ```
 
 ### Step 2: Write Output to Temp Location
 
 ```bash
-# Write to temp file first
-Write(memory/tasks/{id}/output.yaml.tmp, content)
+Write(memory/tasks/{id}/output.json.tmp, content)
 ```
 
 ### Step 3: Validate
 
 ```bash
-# Run validation
-./scripts/validate.sh task-output memory/tasks/{id}/output.yaml.tmp
+./scripts/validate.sh task-output memory/tasks/{id}/output.json.tmp
 ```
 
 ### Step 4: If Valid, Move to Final Location
 
 ```bash
-# Only if validation passes
-mv memory/tasks/{id}/output.yaml.tmp memory/tasks/{id}/output.yaml
+mv memory/tasks/{id}/output.json.tmp memory/tasks/{id}/output.json
 ```
 
 ### Step 5: If Invalid, Fix and Retry
@@ -86,39 +76,30 @@ Common validation errors and fixes:
 | `'Z' is not of type 'array'` | Wrap value in array: `[value]` |
 | `Additional properties not allowed` | Remove extra fields |
 
+## Output Format: Compact JSON
+
+All agent outputs MUST be compact JSON (single line, no extra whitespace):
+
+```json
+{"task_id":"001","status":"pre_complete","knowledge_updates":[],"reflection":{"what_worked":[],"what_failed":[],"patterns_noticed":[]}}
+```
+
 ## Mandatory Fields (All Agents)
 
 Every output MUST include:
 
-```yaml
-knowledge_updates:
-  - category: codebase | convention | decision | gotcha
-    content: string
-    confidence: certain | likely | uncertain
-# OR empty array if no updates:
-knowledge_updates: []
-
-reflection:
-  what_worked:
-    - string
-  what_failed:
-    - string
-  patterns_noticed:
-    - string
+```json
+{"knowledge_updates":[{"category":"codebase","content":"string","confidence":"certain"}],"reflection":{"what_worked":["string"],"what_failed":["string"],"patterns_noticed":["string"]}}
 ```
 
-## Inline Validation (No Script)
-
-If you can't use the script, validate inline:
-
-```bash
-# Check with uvx (recommended)
-uvx check-jsonschema \
-  --schemafile schemas/task-output.schema.yaml \
-  memory/tasks/task-001/output.yaml
-
-# Exit code 0 = valid, non-zero = invalid
+Or empty arrays if no updates:
+```json
+{"knowledge_updates":[],"reflection":{"what_worked":[],"what_failed":[],"patterns_noticed":[]}}
 ```
+
+Valid values:
+- `category`: `"codebase"` | `"convention"` | `"decision"` | `"gotcha"`
+- `confidence`: `"certain"` | `"likely"` | `"uncertain"`
 
 ## Pre-Write Validation Pattern
 
@@ -145,10 +126,13 @@ Recommended pattern for agents:
 - Using invalid enum values (check schema for allowed values)
 - Missing required nested fields
 - Wrong type (string instead of array, etc.)
+- Using YAML instead of JSON
+- Pretty-printing JSON (use compact format)
 
 ## Principles
 
 1. **Validate before write** - Never output invalid data
 2. **Schema is law** - Missing fields = rejection by executor
-3. **Empty is valid** - `knowledge_updates: []` is okay
+3. **Empty is valid** - `"knowledge_updates":[]` is okay
 4. **Fail fast** - Catch errors before they propagate
+5. **Compact JSON** - Single line, no formatting

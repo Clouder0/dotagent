@@ -31,7 +31,7 @@ Each decision file contains:
 
 1. Check if similar decision exists:
 ```
-Glob("memory/knowledge/decisions/*.yaml")
+Glob("memory/knowledge/decisions/*.json")
 ```
 
 2. If exists:
@@ -44,40 +44,12 @@ Glob("memory/knowledge/decisions/*.yaml")
 
 ### Recording a Decision
 
-```yaml
-knowledge_updates:
-  - category: decision
-    content: |
-      Decision: Use X over Y
-      Context: Needed to solve Z
-      Rationale: X better because...
-    confidence: certain
+```json
+{"knowledge_updates":[{"category":"decision","content":"Decision: Use X over Y | Context: Needed to solve Z | Rationale: X better because...","confidence":"certain"}]}
 ```
 
 ## Decision Format
 
-```yaml
-id: DEC-001
-title: Short title
-date: YYYY-MM-DD
-status: accepted | deprecated | superseded
-
-context: |
-  Why this decision was needed
-
-options:
-  - option: Option A
-    pros: [list]
-    cons: [list]
-  - option: Option B
-    pros: [list]
-    cons: [list]
-
-decision: Which was chosen
-
-rationale: |
-  Why this option
-
-consequences:
-  - What follows
+```json
+{"id":"DEC-001","title":"Short title","date":"YYYY-MM-DD","status":"accepted|deprecated|superseded","context":"Why this decision was needed","options":[{"option":"Option A","pros":["list"],"cons":["list"]},{"option":"Option B","pros":["list"],"cons":["list"]}],"decision":"Which was chosen","rationale":"Why this option","consequences":["What follows"]}
 ```

@@ -28,14 +28,8 @@ Skill(skill: "lint")               # Project lint/typecheck commands
 
 ## Context
 
-```yaml
-inputs:
-  task_output: memory/tasks/{task_id}/output.yaml
-  boundaries:
-    owns: [string]
-    reads: [string]
-  contracts: [string]
-output_path: memory/tasks/{task_id}/verification.yaml
+```json
+{"inputs":{"task_output":"memory/tasks/{task_id}/output.json","boundaries":{"owns":["string"],"reads":["string"]},"contracts":["string"]},"output_path":"memory/tasks/{task_id}/verification.json"}
 ```
 
 ## Process
@@ -75,34 +69,17 @@ Report in checks.contracts:
 
 **Before writing output, validate against schema:**
 ```bash
-./scripts/validate.sh verification memory/tasks/{task_id}/verification.yaml.tmp
+./scripts/validate.sh verification memory/tasks/{task_id}/verification.json.tmp
 # If valid, move to final location
-mv memory/tasks/{task_id}/verification.yaml.tmp memory/tasks/{task_id}/verification.yaml
+mv memory/tasks/{task_id}/verification.json.tmp memory/tasks/{task_id}/verification.json
 ```
 
 ## Output
 
-```yaml
-task_id: string
-status: verified | rejected
+Write compact JSON:
 
-checks:
-  tests: { ran, passed, details }
-  lint: { ran, passed, details }
-  typecheck: { ran, passed, details }
-  contracts: { compliant, issues }
-  boundaries: { respected, violations }
-  code_review: { acceptable, concerns }
-
-# If rejected:
-rejection_reasons:
-  - category: test_failure | lint | contract | boundary | code_quality
-    description: string
-    fix_required: string
-
-# REQUIRED
-knowledge_updates: []
-reflection: { what_worked, what_failed, patterns_noticed }
+```json
+{"task_id":"string","status":"verified|rejected","checks":{"tests":{"ran":true,"passed":true,"details":"string"},"lint":{"ran":true,"passed":true,"details":"string"},"typecheck":{"ran":true,"passed":true,"details":"string"},"contracts":{"compliant":true,"issues":[]},"boundaries":{"respected":true,"violations":[]},"code_review":{"acceptable":true,"concerns":[]}},"rejection_reasons":[],"knowledge_updates":[],"reflection":{"what_worked":[],"what_failed":[],"patterns_noticed":[]}}
 ```
 
 ## Rejection Criteria
@@ -128,3 +105,4 @@ DO NOT reject for:
 - Must actually run tests
 - Must be honest
 - Not a rubber stamp
+- Output must be compact JSON (single line)

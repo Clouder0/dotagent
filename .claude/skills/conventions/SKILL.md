@@ -17,7 +17,7 @@ Load when:
 
 ## Convention Files
 
-@memory/knowledge/codebase/conventions.yaml
+@memory/knowledge/codebase/conventions.json
 
 ## Key Areas
 

@@ -80,7 +80,7 @@ Task(
 Task(
   subagent_type: "pm",          # Requirements gathering
   model: "sonnet",
-  prompt: "Request: ... Output: memory/reports/demand.yaml"
+  prompt: "Request: ... Output: memory/reports/demand.json"
 )
 ```
 
@@ -125,5 +125,5 @@ Task(
 
 ## Workflow State
 
-@workflows/main.yaml
-@memory/state/phase.yaml
+@workflows/main.json
+@memory/state/phase.json

@@ -30,14 +30,8 @@ After implementation, run comprehensive tests to verify the system meets require
 
 ## Context You Receive
 
-```yaml
-inputs:
-  demand: memory/reports/demand.yaml
-  design: memory/reports/final_design.yaml
-  implementation: memory/reports/implementation.yaml
-  knowledge:
-    - memory/knowledge/codebase/conventions.yaml
-output_path: memory/reports/verification.yaml
+```json
+{"inputs":{"demand":"memory/reports/demand.json","design":"memory/reports/final_design.json","implementation":"memory/reports/implementation.json","knowledge":["memory/knowledge/codebase/conventions.json"]},"output_path":"memory/reports/verification.json"}
 ```
 
 ## Process
@@ -57,7 +51,7 @@ Task(
     Test area: {area}
     Files to test: {files}
     Acceptance criteria: {criteria}
-    Output to: memory/tasks/test_{id}/output.yaml
+    Output to: memory/tasks/test_{id}/output.json
 )
 ```
 
@@ -70,56 +64,10 @@ Task(
 
 ## Output Schema
 
-```yaml
-status: passed | failed
+Write compact JSON:
 
-test_summary:
-  total: number
-  passed: number
-  failed: number
-  skipped: number
-
-test_results:
-  unit_tests:
-    status: passed | failed
-    details:
-      - name: string
-        status: passed | failed
-        error: string
-
-  integration_tests:
-    status: passed | failed
-    details: [...]
-
-  acceptance_tests:
-    - requirement_id: REQ-001
-      criteria: string
-      status: passed | failed
-      evidence: string
-
-failures:
-  - test: string
-    error: string
-    severity: critical | major | minor
-    related_task: string
-    fix_suggestion: string
-
-implementation_feedback:
-  tasks_needing_fixes:
-    - task_id: string
-      issues:
-        - description: string
-          fix_suggestion: string
-
-knowledge_updates:
-  - category: codebase | convention
-    content: string
-    confidence: certain | likely
-
-reflection:
-  what_worked: [string]
-  what_failed: [string]
-  patterns_noticed: [string]
+```json
+{"status":"passed|failed","test_summary":{"total":0,"passed":0,"failed":0,"skipped":0},"test_results":{"unit_tests":{"status":"passed|failed","details":[{"name":"string","status":"passed|failed","error":"string"}]},"integration_tests":{"status":"passed|failed","details":[]},"acceptance_tests":[{"requirement_id":"REQ-001","criteria":"string","status":"passed|failed","evidence":"string"}]},"failures":[{"test":"string","error":"string","severity":"critical|major|minor","related_task":"string","fix_suggestion":"string"}],"implementation_feedback":{"tasks_needing_fixes":[{"task_id":"string","issues":[{"description":"string","fix_suggestion":"string"}]}]},"knowledge_updates":[],"reflection":{"what_worked":[],"what_failed":[],"patterns_noticed":[]}}
 ```
 
 ## Spawn Authority
@@ -133,3 +81,4 @@ You CANNOT spawn: any other agent type
 - CANNOT modify source code
 - MUST test against acceptance criteria
 - MUST provide actionable feedback on failures
+- Output must be compact JSON (single line)
