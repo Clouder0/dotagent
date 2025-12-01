@@ -1,0 +1,8 @@
+# Reports Directory
+# Agent outputs are written here during workflow execution
+#
+# demand.yaml - PM output (requirements)
+# designs/ - Architect outputs
+# final_design.yaml - Approved design (Roundtable output)
+# implementation.yaml - Executor output
+# verification.yaml - QA output

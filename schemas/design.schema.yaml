@@ -1,0 +1,214 @@
+# Schema: Technical Design
+# Produced by: Architect Agent
+# Consumed by: Roundtable Agent
+
+type: object
+required:
+  - design_id
+  - summary
+  - approach
+  - components
+  - changes
+  - contracts
+  - trade_offs
+  - execution_plan
+  - knowledge_updates
+  - reflection
+
+properties:
+  design_id:
+    type: string
+
+  architect_focus:
+    type: string
+    description: What angle this design emphasizes
+
+  summary:
+    type: string
+    maxLength: 500
+
+  approach:
+    type: object
+    required: [description, rationale]
+    properties:
+      description:
+        type: string
+      rationale:
+        type: string
+      fits_existing_patterns:
+        type: boolean
+
+  components:
+    type: array
+    items:
+      type: object
+      required: [name, responsibility]
+      properties:
+        name:
+          type: string
+        responsibility:
+          type: string
+        interfaces:
+          type: array
+          items:
+            type: object
+            required: [name, signature]
+            properties:
+              name:
+                type: string
+              signature:
+                type: string
+              description:
+                type: string
+        new:
+          type: boolean
+
+  changes:
+    type: array
+    items:
+      type: object
+      required: [file, change_type, description]
+      properties:
+        file:
+          type: string
+        change_type:
+          enum: [create, modify, delete]
+        description:
+          type: string
+        complexity:
+          enum: [low, medium, high]
+
+  contracts:
+    type: array
+    description: Interfaces for parallel implementation
+    items:
+      type: object
+      required: [name, description, definition]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        definition:
+          type: string
+        used_by:
+          type: array
+          items:
+            type: string
+
+  trade_offs:
+    type: object
+    required: [pros, cons]
+    properties:
+      pros:
+        type: array
+        items:
+          type: string
+      cons:
+        type: array
+        items:
+          type: string
+
+  alternatives_considered:
+    type: array
+    items:
+      type: object
+      required: [approach, why_rejected]
+      properties:
+        approach:
+          type: string
+        why_rejected:
+          type: string
+
+  risks:
+    type: array
+    items:
+      type: object
+      required: [risk, mitigation]
+      properties:
+        risk:
+          type: string
+        likelihood:
+          enum: [low, medium, high]
+        impact:
+          enum: [low, medium, high]
+        mitigation:
+          type: string
+
+  execution_plan:
+    type: object
+    required: [phases]
+    properties:
+      contracts_first:
+        type: array
+        items:
+          type: object
+          required: [name, definition]
+          properties:
+            name:
+              type: string
+            definition:
+              type: string
+      phases:
+        type: array
+        items:
+          type: object
+          required: [name, tasks]
+          properties:
+            name:
+              type: string
+            tasks:
+              type: array
+              items:
+                type: object
+                required: [id, description, files]
+                properties:
+                  id:
+                    type: string
+                  description:
+                    type: string
+                  files:
+                    type: array
+                    items:
+                      type: string
+                  depends_on:
+                    type: array
+                    items:
+                      type: string
+                  complexity:
+                    enum: [low, medium, high]
+                  parallelizable:
+                    type: boolean
+      estimated_parallel_groups:
+        type: number
+
+  # REQUIRED meta fields
+  knowledge_updates:
+    type: array
+    items:
+      type: object
+      required: [category, content, confidence]
+      properties:
+        category:
+          enum: [codebase, convention, decision, gotcha]
+        content:
+          type: string
+        confidence:
+          enum: [certain, likely, uncertain]
+
+  reflection:
+    type: object
+    required: [what_worked, what_failed, patterns_noticed]
+    properties:
+      what_worked:
+        type: array
+        items:
+          type: string
+      what_failed:
+        type: array
+        items:
+          type: string
+      patterns_noticed:
+        type: array
+        items:
+          type: string

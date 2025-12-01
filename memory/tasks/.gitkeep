@@ -1,0 +1,8 @@
+# Task Workspaces
+# Each implementation task gets a directory: {task_id}/
+#
+# {task_id}/
+# ├── input.yaml      # Task definition and context
+# ├── context/        # Filtered context files for this task
+# ├── output.yaml     # Implementer output
+# └── verification.yaml # Verifier output

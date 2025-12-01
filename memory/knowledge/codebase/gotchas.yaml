@@ -1,0 +1,24 @@
+# Gotchas and Pitfalls
+# Things to watch out for in this codebase
+# Add entries when you discover unexpected behavior
+
+gotchas:
+  # - description: What the gotcha is
+  #   location: where it applies
+  #   avoidance: how to avoid the problem
+  #   discovered: when/how it was found
+
+deprecated:
+  # - what: Deprecated thing
+  #   replacement: What to use instead
+  #   reason: Why it was deprecated
+
+known_issues:
+  # - issue: Description of the issue
+  #   workaround: How to work around it
+  #   status: open | wontfix | planned
+
+quirks:
+  # - what: Unexpected behavior
+  #   why: Reason for the behavior
+  #   handling: How to handle it

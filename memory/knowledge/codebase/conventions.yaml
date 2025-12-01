@@ -1,0 +1,49 @@
+# Coding Conventions
+# This file is loaded by the conventions skill
+# Update as you discover project conventions
+
+naming:
+  files:
+    # pattern: kebab-case | camelCase | PascalCase | snake_case
+    # example: user-service.ts
+
+  variables:
+    # pattern: camelCase
+    # constants: UPPER_SNAKE_CASE
+
+  functions:
+    # pattern: camelCase
+    # private: _prefixed or #private
+
+  classes:
+    # pattern: PascalCase
+
+  types:
+    # pattern: PascalCase
+    # interfaces: IPrefix or no prefix
+
+file_organization:
+  # - pattern: feature-based | layer-based
+  # - test_location: __tests__ | *.test.ts | tests/
+
+code_style:
+  # indentation: 2 spaces | 4 spaces | tabs
+  # quotes: single | double
+  # semicolons: always | never
+  # trailing_commas: always | never | es5
+
+error_handling:
+  # pattern: exceptions | Result type | error codes
+  # logging: console | logger library
+
+async_patterns:
+  # pattern: async/await | promises | callbacks
+
+testing:
+  # framework: jest | vitest | pytest | go test
+  # patterns: AAA | BDD
+  # mocking: jest.mock | vitest.mock | unittest.mock
+
+documentation:
+  # style: JSDoc | TSDoc | docstrings
+  # required_for: public APIs | all functions | none

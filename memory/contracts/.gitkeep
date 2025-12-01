@@ -1,0 +1,4 @@
+# Runtime Contracts
+# Contracts defined during implementation for parallel work
+# contract_{name}.yaml - Contract definitions
+# resolution_{task_id}.yaml - Contract resolution records

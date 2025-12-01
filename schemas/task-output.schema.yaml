@@ -1,0 +1,130 @@
+# Schema: Task Output (Implementer)
+# Produced by: Implementer Agent
+# Consumed by: Verifier Agent, Executor
+
+type: object
+required:
+  - task_id
+  - status
+  - knowledge_updates
+  - reflection
+
+properties:
+  task_id:
+    type: string
+
+  status:
+    enum: [pre_complete, blocked, failed]
+
+  # Required when status = pre_complete
+  files_modified:
+    type: array
+    items:
+      type: object
+      required: [path, change_type, summary]
+      properties:
+        path:
+          type: string
+        change_type:
+          enum: [created, modified]
+        summary:
+          type: string
+
+  tests_written:
+    type: array
+    items:
+      type: object
+      required: [path, coverage]
+      properties:
+        path:
+          type: string
+        coverage:
+          type: string
+
+  tests_run:
+    type: object
+    required: [all_passed, results]
+    properties:
+      all_passed:
+        type: boolean
+      results:
+        type: array
+        items:
+          type: object
+          required: [name, status]
+          properties:
+            name:
+              type: string
+            status:
+              enum: [passed, failed]
+            error:
+              type: string
+
+  lint_status:
+    enum: [passed, failed]
+
+  typecheck_status:
+    enum: [passed, failed]
+
+  contracts_implemented:
+    type: array
+    items:
+      type: object
+      required: [name, location]
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+
+  # Required when status = blocked
+  blocked_reason:
+    enum: [contract_change, boundary_violation, dependency_issue]
+
+  blocked_details:
+    type: object
+    properties:
+      description:
+        type: string
+      needs:
+        type: string
+      suggested_resolution:
+        type: string
+
+  # Required when status = failed
+  failure_reason:
+    type: string
+
+  attempts_made:
+    type: number
+
+  # REQUIRED always
+  knowledge_updates:
+    type: array
+    items:
+      type: object
+      required: [category, content, confidence]
+      properties:
+        category:
+          enum: [codebase, convention, decision, gotcha]
+        content:
+          type: string
+        confidence:
+          enum: [certain, likely, uncertain]
+
+  reflection:
+    type: object
+    required: [what_worked, what_failed, patterns_noticed]
+    properties:
+      what_worked:
+        type: array
+        items:
+          type: string
+      what_failed:
+        type: array
+        items:
+          type: string
+      patterns_noticed:
+        type: array
+        items:
+          type: string

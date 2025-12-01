@@ -1,0 +1,27 @@
+# Decision Records
+# Each significant decision gets its own file: {id}-{short-name}.yaml
+# Format:
+#
+# id: DEC-001
+# title: Short title
+# date: YYYY-MM-DD
+# status: proposed | accepted | deprecated | superseded
+#
+# context: |
+#   Why this decision was needed
+#
+# options:
+#   - option: Option A
+#     pros: [list]
+#     cons: [list]
+#   - option: Option B
+#     pros: [list]
+#     cons: [list]
+#
+# decision: Which option was chosen
+#
+# rationale: |
+#   Why this option was chosen
+#
+# consequences:
+#   - What follows from this decision

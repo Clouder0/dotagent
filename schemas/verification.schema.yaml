@@ -1,0 +1,120 @@
+# Schema: Verification Result
+# Produced by: Verifier Agent
+# Consumed by: Executor
+
+type: object
+required:
+  - task_id
+  - status
+  - checks
+  - knowledge_updates
+  - reflection
+
+properties:
+  task_id:
+    type: string
+
+  status:
+    enum: [verified, rejected]
+
+  checks:
+    type: object
+    required: [tests, lint, typecheck, contracts, boundaries, code_review]
+    properties:
+      tests:
+        type: object
+        required: [ran, passed]
+        properties:
+          ran:
+            type: boolean
+          passed:
+            type: boolean
+          details:
+            type: string
+
+      lint:
+        type: object
+        required: [ran, passed]
+        properties:
+          ran:
+            type: boolean
+          passed:
+            type: boolean
+          details:
+            type: string
+
+      typecheck:
+        type: object
+        required: [ran, passed]
+        properties:
+          ran:
+            type: boolean
+          passed:
+            type: boolean
+          details:
+            type: string
+
+      contracts:
+        type: object
+        required: [compliant]
+        properties:
+          compliant:
+            type: boolean
+          issues:
+            type: array
+            items:
+              type: string
+
+      boundaries:
+        type: object
+        required: [respected]
+        properties:
+          respected:
+            type: boolean
+          violations:
+            type: array
+            items:
+              type: string
+
+      code_review:
+        type: object
+        required: [acceptable]
+        properties:
+          acceptable:
+            type: boolean
+          concerns:
+            type: array
+            items:
+              type: object
+              required: [severity, description]
+              properties:
+                severity:
+                  enum: [critical, major, minor]
+                description:
+                  type: string
+                location:
+                  type: string
+
+  # Required when status = rejected
+  rejection_reasons:
+    type: array
+    items:
+      type: object
+      required: [category, description, fix_required]
+      properties:
+        category:
+          enum: [test_failure, lint, typecheck, contract, boundary, code_quality]
+        description:
+          type: string
+        fix_required:
+          type: string
+
+  # REQUIRED always
+  knowledge_updates:
+    type: array
+    items:
+      type: object
+
+  reflection:
+    type: object
+    required: [what_worked, what_failed, patterns_noticed]

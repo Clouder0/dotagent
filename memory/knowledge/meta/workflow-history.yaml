@@ -1,0 +1,19 @@
+# Workflow History
+# Track what workflow changes have been made and their outcomes
+
+changes: []
+  # - date: YYYY-MM-DD
+  #   change: What was changed
+  #   rationale: Why
+  #   outcome: What happened
+  #   kept: true | false
+
+effective_patterns: []
+  # - pattern: Description
+  #   context: When it works well
+  #   frequency: How often used
+
+ineffective_patterns: []
+  # - pattern: Description
+  #   context: When it failed
+  #   lesson: What we learned

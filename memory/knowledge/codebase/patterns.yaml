@@ -1,0 +1,34 @@
+# Code Patterns
+# This file is loaded by the patterns skill
+# Document patterns discovered in the codebase
+
+data_access:
+  # - name: Repository Pattern
+  #   description: How data is accessed
+  #   example_location: src/repositories/
+
+api_design:
+  # - name: REST conventions
+  #   description: How APIs are structured
+  #   example_location: src/routes/
+
+component_patterns:
+  # - name: Component structure
+  #   description: How components are organized
+  #   example_location: src/components/
+
+state_management:
+  # - name: State pattern
+  #   description: How state is managed
+  #   example_location: src/store/
+
+dependency_injection:
+  # - name: DI approach
+  #   description: How dependencies are injected
+  #   example_location: src/container/
+
+common_abstractions:
+  # - name: AbstractionName
+  #   purpose: What problem it solves
+  #   location: where defined
+  #   usage: how to use it

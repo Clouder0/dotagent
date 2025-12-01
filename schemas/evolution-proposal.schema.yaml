@@ -1,0 +1,185 @@
+# Schema: Evolution Proposal
+# Produced by: Evolver Agent
+# Consumed by: Human + Orchestrator
+
+type: object
+required:
+  - proposal_id
+  - timestamp
+  - reflections_analyzed
+  - proposals
+  - summary
+  - requires_approval
+  - approval_status
+
+properties:
+  proposal_id:
+    type: string
+
+  timestamp:
+    type: string
+    format: date-time
+
+  reflections_analyzed:
+    type: number
+
+  patterns_detected:
+    type: array
+    items:
+      type: object
+      required: [pattern, frequency, impact]
+      properties:
+        pattern:
+          type: string
+        frequency:
+          type: number
+        sources:
+          type: array
+          items:
+            type: string
+        impact:
+          enum: [high, medium, low]
+
+  common_failures:
+    type: array
+    items:
+      type: object
+      required: [failure, frequency, root_cause]
+      properties:
+        failure:
+          type: string
+        frequency:
+          type: number
+        root_cause:
+          type: string
+
+  effective_strategies:
+    type: array
+    items:
+      type: object
+      required: [strategy, frequency]
+      properties:
+        strategy:
+          type: string
+        frequency:
+          type: number
+
+  proposals:
+    type: object
+    properties:
+      workflow_changes:
+        type: array
+        items:
+          type: object
+          required: [id, target, change_type, description, rationale, risk, rollback]
+          properties:
+            id:
+              type: string
+            target:
+              type: string
+            change_type:
+              enum: [add_step, remove_step, modify_step, reorder]
+            description:
+              type: string
+            rationale:
+              type: string
+            data_support:
+              type: string
+            risk:
+              enum: [low, medium, high]
+            rollback:
+              type: string
+
+      agent_improvements:
+        type: array
+        items:
+          type: object
+          required: [id, target, current, proposed, rationale, risk, rollback]
+          properties:
+            id:
+              type: string
+            target:
+              type: string
+            section:
+              type: string
+            current:
+              type: string
+            proposed:
+              type: string
+            rationale:
+              type: string
+            risk:
+              enum: [low, medium, high]
+            rollback:
+              type: string
+
+      new_skills:
+        type: array
+        items:
+          type: object
+          required: [id, name, description, definition]
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            description:
+              type: string
+            definition:
+              type: string
+            expected_benefit:
+              type: string
+
+      knowledge_additions:
+        type: array
+        items:
+          type: object
+          required: [id, category, content, source]
+          properties:
+            id:
+              type: string
+            category:
+              enum: [codebase, convention, meta]
+            content:
+              type: string
+            source:
+              type: string
+
+  summary:
+    type: object
+    required: [total_proposals, estimated_impact, recommendation]
+    properties:
+      total_proposals:
+        type: number
+      by_category:
+        type: object
+        properties:
+          workflow:
+            type: number
+          agent:
+            type: number
+          skill:
+            type: number
+          knowledge:
+            type: number
+      estimated_impact:
+        type: string
+      recommendation:
+        type: string
+
+  requires_approval:
+    type: boolean
+    const: true
+
+  approval_status:
+    enum: [pending, approved, rejected, partial]
+
+  approved_items:
+    type: array
+    items:
+      type: string
+
+  rejected_items:
+    type: array
+    items:
+      type: string

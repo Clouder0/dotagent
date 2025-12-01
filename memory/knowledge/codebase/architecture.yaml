@@ -1,0 +1,30 @@
+# Project Architecture
+# This file is loaded by the project-knowledge skill
+# Update as you learn about the codebase
+
+overview: |
+  Describe the high-level architecture of this project.
+
+components:
+  # - name: ComponentName
+  #   purpose: What it does
+  #   location: path/to/component
+  #   dependencies: [other components]
+
+layers:
+  # - name: LayerName
+  #   purpose: What this layer handles
+  #   components: [components in this layer]
+
+data_flow:
+  # Describe how data flows through the system
+
+entry_points:
+  # - name: EntryPoint
+  #   location: path/to/file
+  #   purpose: What triggers this
+
+external_dependencies:
+  # - name: Dependency
+  #   purpose: Why we use it
+  #   version: x.y.z

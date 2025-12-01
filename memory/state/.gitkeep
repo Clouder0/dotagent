@@ -1,0 +1,3 @@
+# Workflow state files live here
+# phase.yaml - Current workflow phase
+# execution.yaml - Executor state during implementation

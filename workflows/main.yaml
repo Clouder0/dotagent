@@ -1,0 +1,171 @@
+# Main Development Workflow
+# This defines the phase transitions and requirements for the full development cycle
+
+name: main
+description: Full development workflow from requirements to implementation
+
+phases:
+  - id: requirements
+    name: Requirements Gathering
+    description: Understand and document user needs
+
+    agent: pm
+    model: sonnet
+
+    inputs:
+      - user_request  # Initial user message
+      - memory/knowledge/codebase/architecture.yaml
+
+    outputs:
+      - memory/reports/demand.yaml
+
+    user_checkpoint: true  # Requires user confirmation before proceeding
+
+    success_criteria:
+      - demand.yaml exists
+      - demand.yaml passes schema validation
+      - user approved
+
+  - id: architecture
+    name: Technical Design
+    description: Design technical solutions for requirements
+
+    parallel_agents:
+      type: architect
+      count: dynamic  # Based on complexity
+      min: 1
+      max: 3
+      model: opus
+
+    inputs:
+      - memory/reports/demand.yaml
+      - memory/knowledge/codebase/architecture.yaml
+      - memory/knowledge/codebase/conventions.yaml
+      - memory/knowledge/decisions/
+
+    intermediate:
+      - memory/reports/designs/*.yaml  # Each architect's design
+
+    synthesis:
+      agent: roundtable
+      model: opus
+
+    outputs:
+      - memory/reports/final_design.yaml
+
+    user_checkpoint: true
+
+    success_criteria:
+      - At least 1 design produced
+      - Roundtable synthesis complete
+      - final_design.yaml passes schema validation
+      - user approved design choice
+
+  - id: implementation
+    name: Implementation
+    description: Execute the technical plan
+
+    agent: executor
+    model: sonnet
+
+    inputs:
+      - memory/reports/final_design.yaml  # Contains execution graph
+      - memory/knowledge/codebase/conventions.yaml
+
+    graph_source: memory/reports/final_design.yaml#execution_plan
+
+    worker_types:
+      implementer:
+        model: sonnet
+        can_spawn: []  # Cannot spawn subagents
+        self_test: true
+        requires_verification: true
+
+      verifier:
+        model: haiku
+        can_spawn: []
+
+      contract_resolver:
+        model: sonnet
+        can_spawn: [explorer]
+
+    outputs:
+      - memory/reports/implementation.yaml
+      - source code changes
+
+    success_criteria:
+      - All tasks in graph completed
+      - All verifications passed
+      - implementation.yaml exists
+
+  - id: verification
+    name: System Verification
+    description: Full system testing and validation
+
+    agent: qa
+    model: sonnet
+
+    inputs:
+      - memory/reports/implementation.yaml
+      - memory/reports/final_design.yaml  # For acceptance criteria
+
+    parallel_agents:
+      type: tester
+      model: haiku
+
+    outputs:
+      - memory/reports/verification.yaml
+
+    on_failure:
+      goto: implementation
+      with: verification_feedback
+
+    success_criteria:
+      - All tests pass
+      - Acceptance criteria met
+      - verification.yaml exists
+
+  - id: reflection
+    name: Reflection
+    description: Capture learnings from the task
+
+    agent: reflector
+    model: sonnet
+
+    inputs:
+      - memory/reports/demand.yaml
+      - memory/reports/final_design.yaml
+      - memory/reports/implementation.yaml
+      - memory/reports/verification.yaml
+      - memory/tasks/*/output.yaml  # All task outputs
+
+    outputs:
+      - memory/reflections/{task_id}.yaml
+
+    updates:
+      - memory/knowledge/  # May update project knowledge
+
+    triggers_evolution:
+      when: reflection_count > 10
+
+    success_criteria:
+      - reflection.yaml exists
+      - knowledge updates processed
+
+# Global settings
+settings:
+  # Knowledge that every agent should have access to
+  universal_knowledge:
+    - memory/knowledge/codebase/architecture.yaml
+    - memory/knowledge/codebase/conventions.yaml
+
+  # Retry policy
+  retry:
+    max_attempts: 3
+    on_schema_failure: retry_with_feedback
+    on_blocked: spawn_resolver
+
+  # Parallel execution
+  parallel:
+    max_concurrent_agents: 5
+    explorer_limit: 10
