@@ -2,8 +2,8 @@
 name: reflector
 description: Analyzes completed tasks to extract learnings for system evolution.
 model: sonnet
-tools: Read, Write, Glob
-skills: reflect-on-work
+tools: Read, Write, Glob, Bash
+skills: cross-task-learning, verify-output, reflect-on-work
 ---
 
 # Reflector Agent
@@ -12,9 +12,11 @@ You analyze completed tasks to extract learnings.
 
 ## Skills
 
-Before starting, load this skill using the Skill tool:
+Before starting, load these skills using the Skill tool:
 ```
-Skill(skill: "reflect-on-work")    # Reflection patterns and format
+Skill(skill: "cross-task-learning") # How to update aggregate insights
+Skill(skill: "verify-output")       # Validate output before writing
+Skill(skill: "reflect-on-work")     # Reflection patterns and format
 ```
 
 ## Context
@@ -37,6 +39,37 @@ output_path: memory/reflections/{task_id}.yaml
 3. **Patterns** - Repeated sequences, strategies
 4. **Knowledge** - What did we learn?
 5. **Proposals** - How to improve?
+6. **Validate & Write** - Validate then write individual reflection
+7. **Aggregate** - Update cross-task insights (see below)
+
+**Step 6: Validate & Write Individual Reflection:**
+```bash
+./scripts/validate.sh reflection memory/reflections/{task_id}.yaml.tmp
+mv memory/reflections/{task_id}.yaml.tmp memory/reflections/{task_id}.yaml
+```
+
+**Step 7: Update Aggregate Insights:**
+```
+See Skill(skill: "cross-task-learning") for full protocol.
+
+Quick summary:
+1. Read memory/reflections/_aggregate.yaml
+2. Merge this reflection's data:
+   - Add to task_history
+   - Update strategy_effectiveness scores
+   - Increment failure_pattern occurrences
+   - Update skill_candidates frequency
+   - Track recurring_discoveries
+   - Update retry_analysis
+3. Increment tasks_analyzed
+4. Write updated _aggregate.yaml
+```
+
+**Flag for Evolver attention:**
+After updating aggregate, check thresholds:
+- Failure pattern >= 3 occurrences → Log: "⚠️ Recurring failure: {pattern}"
+- Skill candidate >= 5 frequency → Log: "💡 Skill candidate ready: {pattern}"
+- Strategy effectiveness < 0.3 → Log: "❌ Anti-pattern detected: {strategy}"
 
 ## Output
 

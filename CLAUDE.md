@@ -30,11 +30,14 @@ Located in `.claude/skills/`. Load with `Skill(skill: "name")`:
 | `spawn-parallel` | Parallel subagent spawning patterns |
 | `self-test` | Testing during implementation |
 | `file-boundaries` | Respecting file ownership |
+| `contracts` | Contract lifecycle - creation, implementation, resolution |
+| `cross-task-learning` | Aggregating insights across multiple tasks |
 | `reflect-on-work` | Required reflection output (ALL agents) |
 | `ask-user` | User interaction patterns |
 | `agent-workflow` | Workflow execution patterns |
-| `verify-output` | Schema validation patterns |
+| `verify-output` | Schema validation with uvx/bunx |
 | `error-recovery` | Retry strategies for failed subagents |
+| `checkpoint` | Workflow state persistence and resume |
 
 ### Knowledge Skills (Context Loading)
 Located in `.claude/skills/`. Load with `Skill(skill: "name")`:
@@ -61,28 +64,28 @@ Located in `.claude/skills/project/` (created per project). Load with `Skill(ski
 
 | Agent | Definition | Skills | Spawns |
 |-------|------------|--------|--------|
-| pm | @.claude/agents/pm.md | project-knowledge, explore-codebase, spawn-parallel, ask-user, reflect-on-work | explorer |
-| architect | @.claude/agents/architect.md | project-knowledge, decisions, explore-codebase, spawn-parallel, reflect-on-work | explorer |
+| pm | @.claude/agents/pm.md | explore-codebase, spawn-parallel, ask-user, verify-output, reflect-on-work | explorer |
+| architect | @.claude/agents/architect.md | project-knowledge, decisions, explore-codebase, spawn-parallel, verify-output, reflect-on-work | explorer |
 | roundtable | @.claude/agents/roundtable.md | decisions, ask-user, reflect-on-work | - |
-| executor | @.claude/agents/executor.md | agent-workflow, spawn-parallel, error-recovery, reflect-on-work | implementer, verifier, contract-resolver |
+| executor | @.claude/agents/executor.md | agent-workflow, spawn-parallel, error-recovery, contracts, reflect-on-work | implementer, verifier, contract-resolver |
 | qa | @.claude/agents/qa.md | project-knowledge, spawn-parallel, reflect-on-work | tester |
-| contract-resolver | @.claude/agents/contract-resolver.md | decisions, explore-codebase, spawn-parallel, reflect-on-work | explorer |
+| contract-resolver | @.claude/agents/contract-resolver.md | decisions, contracts, explore-codebase, spawn-parallel, reflect-on-work | explorer |
 
 ### Tier-2 (Focused Workers)
 
 | Agent | Definition | Skills |
 |-------|------------|--------|
 | explorer | @.claude/agents/explorer.md | explore-codebase |
-| implementer | @.claude/agents/implementer.md | self-test, file-boundaries, reflect-on-work |
-| verifier | @.claude/agents/verifier.md | file-boundaries, reflect-on-work |
+| implementer | @.claude/agents/implementer.md | self-test, file-boundaries, contracts, verify-output, reflect-on-work |
+| verifier | @.claude/agents/verifier.md | file-boundaries, contracts, verify-output, reflect-on-work |
 | tester | @.claude/agents/tester.md | reflect-on-work |
 
 ### Meta Agents (System Evolution)
 
 | Agent | Definition | Skills |
 |-------|------------|--------|
-| reflector | @.claude/agents/reflector.md | reflect-on-work |
-| evolver | @.claude/agents/evolver.md | agent-workflow, patterns, reflect-on-work |
+| reflector | @.claude/agents/reflector.md | cross-task-learning, verify-output, reflect-on-work |
+| evolver | @.claude/agents/evolver.md | agent-workflow, patterns, cross-task-learning, reflect-on-work |
 
 ## Workflow Phases
 
@@ -129,8 +132,12 @@ Task(
 │   ├── spawn-parallel/
 │   ├── self-test/
 │   ├── file-boundaries/
+│   ├── contracts/
+│   ├── cross-task-learning/
 │   ├── reflect-on-work/
 │   ├── ask-user/
+│   ├── error-recovery/
+│   ├── checkpoint/
 │   ├── project-knowledge/
 │   └── decisions/
 └── commands/         # Slash commands
@@ -138,13 +145,14 @@ Task(
 memory/
 ├── state/            # Workflow state
 ├── reports/          # Phase outputs
+├── contracts/        # Materialized contracts (from architect design)
 ├── tasks/            # Task workspaces
-├── reflections/      # Task learnings
+├── reflections/      # Task learnings + _aggregate.yaml
 └── knowledge/        # Persistent knowledge
     ├── codebase/     # architecture, conventions, patterns, gotchas
     └── decisions/    # Past decisions
 
-schemas/              # Output validation
+schemas/              # Output validation (incl. aggregate-insights.schema.yaml)
 ```
 
 ## Skill Loading Pattern

@@ -1,0 +1,23 @@
+# Aggregated Insights - Cross-Task Learning
+# Auto-updated by Reflector after each task reflection
+# Consumed by Evolver for data-driven evolution
+
+last_updated: null
+tasks_analyzed: 0
+task_history: []
+
+strategy_effectiveness: []
+
+failure_patterns: []
+
+bottleneck_hotspots: []
+
+skill_candidates: []
+
+recurring_discoveries: []
+
+retry_analysis:
+  total_retries: 0
+  by_strategy: []
+
+recurring_proposals: []

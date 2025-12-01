@@ -114,7 +114,28 @@ properties:
     type: array
     items:
       type: object
+      required: [category, content, confidence]
+      properties:
+        category:
+          enum: [codebase, convention, decision, gotcha]
+        content:
+          type: string
+        confidence:
+          enum: [certain, likely, uncertain]
 
   reflection:
     type: object
     required: [what_worked, what_failed, patterns_noticed]
+    properties:
+      what_worked:
+        type: array
+        items:
+          type: string
+      what_failed:
+        type: array
+        items:
+          type: string
+      patterns_noticed:
+        type: array
+        items:
+          type: string

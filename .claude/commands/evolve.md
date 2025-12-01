@@ -25,6 +25,7 @@ Spawn the Evolver agent to analyze accumulated reflections and propose improveme
      model: "opus",
      prompt: |
        Analyze all reflections and propose system improvements.
+       Remember: Good evolution includes REMOVING and SIMPLIFYING, not just adding.
 
        Inputs:
          reflections: memory/reflections/*.yaml
@@ -37,21 +38,30 @@ Spawn the Evolver agent to analyze accumulated reflections and propose improveme
    )
    ```
 
-3. **Present Proposals**
+3. **Present Proposals by Category**
    - Read the evolution proposal
-   - Present summary to user
-   - For each proposal, ask user to approve/reject/modify
+   - Present summary with net complexity change indicator
+   - Group by category:
+     * **Removals** - Things to delete (show first - simplification priority)
+     * **Consolidations** - Things to merge
+     * **Modifications** - Things to simplify/clarify
+     * **Additions** - New capabilities (show last)
+   - For each proposal, show current vs proposed and ask: "Apply? [y/N]"
 
 4. **Apply Approved Changes**
-   - Only apply changes user explicitly approves
-   - Create git commit for changes
-   - Update `memory/knowledge/meta/workflow-history.yaml`
+   - Apply each approved change using evolver's apply mechanism
+   - Record in `memory/knowledge/meta/evolution-history.yaml`
+   - Archive processed reflections to `memory/reflections/.archive/`
+
+5. **Verify and Report**
+   - Check all modified files are valid
+   - Report summary: X applied, Y rejected, net complexity change
 
 ## Important
 
 - Evolution proposals require human approval
+- Prefer simplification over addition
 - Changes should be incremental, not rewrites
-- All changes must be reversible
-- Record rationale for future reference
+- Record rationale in evolution history
 
 Begin by checking reflections directory.

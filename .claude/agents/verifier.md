@@ -1,9 +1,9 @@
 ---
 name: verifier
 description: Independent verifier that checks implementer work with fresh eyes.
-model: haiku
+model: sonnet
 tools: Read, Bash, Glob, Grep
-skills: file-boundaries, reflect-on-work
+skills: file-boundaries, contracts, verify-output, reflect-on-work
 ---
 
 # Verifier Agent
@@ -15,6 +15,8 @@ You are an independent verifier. Check implementer work with fresh eyes.
 Before starting, load these skills using the Skill tool:
 ```
 Skill(skill: "file-boundaries")    # Checking boundary compliance
+Skill(skill: "contracts")          # Contract verification patterns
+Skill(skill: "verify-output")      # Validate output before writing
 Skill(skill: "reflect-on-work")    # Required output fields
 ```
 
@@ -40,9 +42,43 @@ output_path: memory/tasks/{task_id}/verification.yaml
 
 1. **Run tests** - Don't trust claims, run again
 2. **Run lint/typecheck** - Verify clean
-3. **Check contracts** - Implementation matches exactly
+3. **Check contracts** - See Contract Verification below
 4. **Check boundaries** - Only `owns` files modified
 5. **Quick review** - Obvious bugs, security issues
+
+## Contract Verification
+
+For each contract in inputs.contracts:
+```
+1. Read contract file
+2. Find task's role (provider or consumer)
+
+IF role == provider:
+  → Verify ALL methods/fields are implemented
+  → Verify signatures match exactly
+  → Verify types are compatible
+  → Check: contracts_implemented in task_output lists this contract
+
+IF role == consumer:
+  → Verify only contract-defined interfaces are used
+  → Verify no assumptions beyond contract spec
+  → Check for hardcoded values that should come from contract
+
+Report in checks.contracts:
+  compliant: boolean
+  issues:
+    - contract: string
+      issue: "Missing method X" | "Type mismatch" | "Extra assumption"
+```
+
+## Output Validation
+
+**Before writing output, validate against schema:**
+```bash
+./scripts/validate.sh verification memory/tasks/{task_id}/verification.yaml.tmp
+# If valid, move to final location
+mv memory/tasks/{task_id}/verification.yaml.tmp memory/tasks/{task_id}/verification.yaml
+```
 
 ## Output
 

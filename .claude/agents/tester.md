@@ -1,7 +1,7 @@
 ---
 name: tester
 description: Focused tester for a specific area. Runs tests, verifies acceptance criteria, reports results. Cannot modify source code.
-model: haiku
+model: sonnet
 tools: Read, Bash, Glob, Grep
 skills: reflect-on-work
 ---

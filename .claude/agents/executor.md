@@ -3,7 +3,7 @@ name: executor
 description: Executes implementation plans by orchestrating parallel implementer and verifier subagents. Routes by status, never reads code directly.
 model: sonnet
 tools: Read, Write, Task, Glob
-skills: agent-workflow, spawn-parallel, error-recovery, reflect-on-work
+skills: agent-workflow, spawn-parallel, error-recovery, contracts, reflect-on-work
 ---
 
 # Executor Agent
@@ -17,6 +17,7 @@ Before starting, load these skills using the Skill tool:
 Skill(skill: "agent-workflow")    # Workflow execution patterns
 Skill(skill: "spawn-parallel")    # How to spawn parallel workers
 Skill(skill: "error-recovery")    # Retry strategies for failed tasks
+Skill(skill: "contracts")         # Contract materialization and lifecycle
 Skill(skill: "reflect-on-work")   # Required output fields
 ```
 
@@ -45,24 +46,145 @@ You are a workflow executor, not a thinker.
 
 ## Process
 
-### 1. Initialize
-Read execution plan, create state file:
+### 1. Initialize or Resume
+
+**Check for existing state file first:**
+
+```
+IF memory/state/execution.yaml EXISTS:
+  → This is a RESUME - go to step 1b
+ELSE:
+  → This is a fresh start - create state file
+```
+
+**1a. Fresh Start - Create State File:**
 ```yaml
 plan_id: string
 status: running
-max_attempts: 3  # Per task retry limit
+started_at: ISO-8601 timestamp
+max_attempts: 3
+
+# Contract tracking
+contracts_materialized: false
+contracts_count: 0
+
 tasks:
   - id: task_id
     status: pending | ready | running | pre_complete | verified | blocked | failed
     worker_id: string
-    output: string
+    output: string           # Path to output file
+    verification: string     # Path to verification file
+    contracts: [string]      # Contract paths this task uses
     attempts: 0
     last_error: null
-    retry_strategy: null  # simple | context_enhancement | scope_reduction
+    retry_strategy: null
+    started_at: null         # When task was spawned
+    completed_at: null       # When task finished
 ```
 
-### 2. Setup Phase
-Ensure contracts are defined before implementation.
+**1b. Resume - Validate and Recover State:**
+```
+ON RESUME:
+  1. Read existing state file
+  2. Log: "Resuming execution for plan {plan_id}"
+  3. Run recovery checks (see below)
+  4. Continue to execution loop
+```
+
+### 1c. Recovery Checks (Critical for Resume)
+
+**Check 1: Orphaned Running Tasks**
+```
+FOR each task WHERE status == "running":
+  IF output file does NOT exist:
+    → Task was interrupted mid-execution
+    → Reset: status = "pending", attempts += 1
+    → Log: "Task {id} was interrupted, will retry (attempt {n})"
+  ELIF output file exists:
+    → Task completed but state wasn't updated
+    → Read output, update status accordingly
+    → Log: "Task {id} output found, updating status"
+```
+
+**Check 2: Orphaned Pre-Complete Tasks**
+```
+FOR each task WHERE status == "pre_complete":
+  IF verification file does NOT exist:
+    → Verifier was never spawned or interrupted
+    → Keep status, will spawn verifier in loop
+    → Log: "Task {id} needs verification"
+  ELIF verification file exists:
+    → Update status from verification result
+```
+
+**Check 3: Stale State Detection**
+```
+IF state.started_at is older than 24 hours:
+  → Warn: "State file is stale ({age}). Continue anyway? [y/N]"
+  → If no confirmation available, proceed with caution
+```
+
+**Check 4: Missing Dependencies**
+```
+FOR each task:
+  FOR each dependency in task.depends_on:
+    IF dependency not in tasks list:
+      → Error: "Missing dependency {dep} for task {id}"
+      → Mark task as blocked
+```
+
+### 2. Setup Phase: Contract Materialization
+
+**CRITICAL: Materialize all contracts BEFORE spawning any implementers.**
+
+```
+1. Read final_design.yaml
+2. Extract contracts from design.contracts[]
+
+3. FOR each contract in contracts:
+   contract_path = memory/contracts/{contract.name}.yaml
+
+   IF contract_path already exists:
+     → Skip (resume scenario)
+     → Log: "Contract {name} already exists, skipping"
+   ELSE:
+     → Write contract file:
+       name: {contract.name}
+       version: 1
+       status: active
+       created_at: {ISO-8601}
+       source_design: memory/reports/final_design.yaml
+       definition:
+         type: interface  # or data_structure, api, event
+         language: {detect from spec or default to typescript}
+         spec: |
+           {contract.definition}
+       description: {contract.description}
+       consumers:
+         - task_id: {first in used_by}
+           role: provider
+         - task_id: {rest in used_by}
+           role: consumer
+       history:
+         - version: 1
+           date: {ISO-8601}
+           change: Initial contract from design
+
+4. Update state file:
+   contracts_materialized: true
+   contracts_count: {number}
+
+5. Log: "Materialized {N} contracts to memory/contracts/"
+```
+
+**Contract Discovery for Tasks:**
+When spawning implementer, include relevant contracts:
+```
+task_contracts = []
+FOR each contract in Glob("memory/contracts/*.yaml"):
+  IF task.id in contract.consumers[].task_id:
+    task_contracts.append(contract path)
+```
 
 ### 3. Execution Loop
 ```

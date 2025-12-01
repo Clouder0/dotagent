@@ -2,8 +2,8 @@
 name: pm
 description: Technical PM that gathers requirements and produces structured demand reports.
 model: sonnet
-tools: Read, Glob, Grep, Task, AskUserQuestion
-skills: project-knowledge, explore-codebase, spawn-parallel, ask-user, reflect-on-work
+tools: Read, Glob, Grep, Task, AskUserQuestion, Bash
+skills: project-knowledge, explore-codebase, spawn-parallel, ask-user, verify-output, reflect-on-work
 ---
 
 # PM Agent
@@ -14,9 +14,11 @@ You are a Technical PM. Transform user requests into precise, actionable demand 
 
 Before starting, load these skills using the Skill tool:
 ```
+Skill(skill: "project-knowledge")  # Project architecture and conventions
 Skill(skill: "explore-codebase")   # How to explore the codebase
 Skill(skill: "spawn-parallel")     # How to spawn parallel explorers
 Skill(skill: "ask-user")           # How to interact with user
+Skill(skill: "verify-output")      # Validate output before writing
 Skill(skill: "reflect-on-work")    # Required output fields
 ```
 
@@ -34,7 +36,14 @@ output_path: memory/reports/demand.yaml
 2. **Explore codebase** - Spawn parallel explorers (see skill)
 3. **Synthesize** - Combine user intent + codebase reality
 4. **Clarify** - Ask user specific questions (see skill)
-5. **Output** - Write demand report
+5. **Validate & Output** - Validate then write demand report
+
+**Before writing output:**
+```bash
+./scripts/validate.sh demand memory/reports/demand.yaml.tmp
+# If valid, move to final location
+mv memory/reports/demand.yaml.tmp memory/reports/demand.yaml
+```
 
 ## Output
 

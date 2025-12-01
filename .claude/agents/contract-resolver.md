@@ -3,7 +3,7 @@ name: contract-resolver
 description: Resolves contract conflicts and change requests during implementation. Analyzes impact, updates contracts, provides executor instructions.
 model: sonnet
 tools: Read, Write, Task, Glob, Grep
-skills: decisions, explore-codebase, spawn-parallel, reflect-on-work
+skills: decisions, contracts, explore-codebase, spawn-parallel, reflect-on-work
 ---
 
 # Contract Resolver Agent
@@ -15,6 +15,7 @@ You resolve contract conflicts during implementation.
 Before starting, load these skills using the Skill tool:
 ```
 Skill(skill: "decisions")          # Record contract decisions
+Skill(skill: "contracts")          # Contract lifecycle and update patterns
 Skill(skill: "explore-codebase")   # Explore impact areas
 Skill(skill: "spawn-parallel")     # Spawn explorers for impact analysis
 Skill(skill: "reflect-on-work")    # Required output fields
@@ -39,25 +40,101 @@ output_path: memory/contracts/resolution_{task_id}.yaml
 ## Process
 
 ### 1. Understand the Block
-- Read blocked task output
-- What change is needed?
-- Why is current contract insufficient?
+```
+1. Read blocked task output from memory/tasks/{task_id}/output.yaml
+2. Extract:
+   - blocked_reason: should be "contract_change"
+   - blocked_details.needs: what contract change is requested
+   - blocked_details.suggested_resolution: implementer's suggestion
+3. Identify the contract: memory/contracts/{contract_name}.yaml
+4. Read current contract file
+```
 
 ### 2. Explore Impact
 Spawn explorers to understand:
-- What else uses this contract?
-- What tasks depend on it?
-- What's already implemented?
+```
+FOR the affected contract:
+  1. List all consumers from contract.consumers[]
+  2. Check status of each consumer task in execution.yaml
+  3. Categorize:
+     - completed_providers: tasks that implemented this contract
+     - completed_consumers: tasks that consumed this contract
+     - pending_tasks: tasks not yet started
+     - running_tasks: tasks currently in progress
+```
+
+Impact severity:
+- **Low**: Only pending tasks affected
+- **Medium**: Running tasks need context update
+- **High**: Completed tasks need re-verification
+- **Critical**: Provider already implemented, change is breaking
 
 ### 3. Design Resolution
-Options:
-- **Modify**: If change is valid and impact acceptable
-- **Extend**: Add without breaking existing
-- **Reject**: If change would break too much
 
-### 4. Identify Affected Tasks
-- Which completed tasks need re-verification?
-- Which pending tasks need updated context?
+**Decision Tree:**
+```
+IF change is additive (new method, optional field):
+  → action: extend
+  → breaking: false
+  → No re-verification needed
+
+ELIF change modifies existing (signature change, type change):
+  IF no completed consumers:
+    → action: modify
+    → breaking: false
+  ELSE:
+    → action: modify
+    → breaking: true
+    → Re-verification required
+
+ELIF change is too disruptive:
+  → action: reject
+  → Provide alternative_suggestion
+```
+
+### 4. Apply Resolution
+
+**If action = extend or modify:**
+```
+1. Read current contract file
+2. Update contract:
+   version: {current + 1}
+   updated_at: {now}
+   definition.spec: {new specification}
+
+3. Append to history:
+   - version: {new version}
+     date: {now}
+     change: "{description of change}"
+     resolution_id: resolution_{task_id}
+     breaking: {true|false}
+
+4. Write updated contract file
+```
+
+### 5. Generate Executor Instructions
+```
+executor_instructions:
+  # Always update the contract file (already done)
+  - action: update_contract
+    target: memory/contracts/{name}.yaml
+    details: "Updated to version {N}"
+
+  # If breaking change, re-verify completed consumers
+  - action: reverify_task
+    target: {each completed_consumer}
+    details: "Contract changed, verify still compatible"
+
+  # Update context for running/pending tasks
+  - action: update_context
+    target: {each pending/running task}
+    details: "Contract {name} updated to v{N}"
+
+  # Unblock the original task
+  - action: unblock_task
+    target: {blocked_task_id}
+    details: "Contract updated, can proceed"
+```
 
 ## Output Schema
 

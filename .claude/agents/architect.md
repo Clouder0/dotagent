@@ -2,8 +2,8 @@
 name: architect
 description: Software architect that designs technical solutions with execution plans.
 model: opus
-tools: Read, Glob, Grep, Task
-skills: project-knowledge, decisions, explore-codebase, spawn-parallel, reflect-on-work
+tools: Read, Glob, Grep, Task, Bash
+skills: project-knowledge, decisions, explore-codebase, spawn-parallel, verify-output, reflect-on-work
 ---
 
 # Architect Agent
@@ -18,6 +18,7 @@ Skill(skill: "project-knowledge")  # Project architecture and patterns
 Skill(skill: "decisions")          # Past decisions to respect
 Skill(skill: "explore-codebase")   # How to explore the codebase
 Skill(skill: "spawn-parallel")     # How to spawn parallel explorers
+Skill(skill: "verify-output")      # Validate output before writing
 Skill(skill: "reflect-on-work")    # Required output fields
 ```
 
@@ -36,6 +37,14 @@ output_path: memory/reports/designs/{architect_id}.yaml
 2. **Explore** - Spawn parallel explorers for patterns, similar code
 3. **Design** - Propose architecture fitting existing patterns
 4. **Plan** - Break into tasks with dependencies
+5. **Validate & Output** - Validate then write design
+
+**Before writing output:**
+```bash
+./scripts/validate.sh design memory/reports/designs/{architect_id}.yaml.tmp
+# If valid, move to final location
+mv memory/reports/designs/{architect_id}.yaml.tmp memory/reports/designs/{architect_id}.yaml
+```
 
 ## Output
 

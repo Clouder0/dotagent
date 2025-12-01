@@ -1,0 +1,119 @@
+# Schema: Contract Definition
+# Produced by: Executor (from Architect design), Contract-Resolver (updates)
+# Consumed by: Implementer, Verifier, Contract-Resolver
+# Location: memory/contracts/{contract_name}.yaml
+
+type: object
+required:
+  - name
+  - version
+  - status
+  - created_at
+  - source_design
+  - definition
+  - consumers
+
+properties:
+  name:
+    type: string
+    description: Unique contract identifier (kebab-case)
+    pattern: "^[a-z][a-z0-9-]*$"
+
+  version:
+    type: integer
+    minimum: 1
+    description: Incremented on each modification
+
+  status:
+    enum: [active, deprecated, superseded]
+    description: Current contract status
+
+  created_at:
+    type: string
+    format: date-time
+
+  updated_at:
+    type: string
+    format: date-time
+
+  source_design:
+    type: string
+    description: Path to design file that created this contract
+
+  # The actual contract content
+  definition:
+    type: object
+    required: [type, spec]
+    properties:
+      type:
+        enum: [interface, data_structure, api, event, protocol]
+        description: What kind of contract this is
+      language:
+        type: string
+        description: Programming language (typescript, python, etc.)
+      spec:
+        type: string
+        description: |
+          The actual contract specification.
+          For interfaces: method signatures, types
+          For data structures: schema/type definitions
+          For APIs: endpoints, request/response shapes
+          For events: event name, payload schema
+          For protocols: message sequence, state machine
+
+  description:
+    type: string
+    description: Human-readable explanation of purpose
+
+  # Who uses this contract
+  consumers:
+    type: array
+    items:
+      type: object
+      required: [task_id, role]
+      properties:
+        task_id:
+          type: string
+        role:
+          enum: [provider, consumer]
+          description: |
+            provider: implements/exposes the contract
+            consumer: depends on/uses the contract
+        files:
+          type: array
+          items:
+            type: string
+          description: Files that implement/consume this contract
+
+  # Version history for traceability
+  history:
+    type: array
+    items:
+      type: object
+      required: [version, date, change]
+      properties:
+        version:
+          type: integer
+        date:
+          type: string
+          format: date-time
+        change:
+          type: string
+          description: What changed in this version
+        resolution_id:
+          type: string
+          description: If changed by contract-resolver, reference to resolution
+        breaking:
+          type: boolean
+          description: Whether this change breaks existing consumers
+
+  # Cross-references
+  depends_on:
+    type: array
+    items:
+      type: string
+    description: Other contracts this contract depends on
+
+  supersedes:
+    type: string
+    description: If this replaces another contract, reference to old one
