@@ -44,6 +44,17 @@ Task(subagent_type: "implementer", model: "sonnet", prompt: "Task 2...")
 Task(subagent_type: "implementer", model: "sonnet", prompt: "Task 3...")
 ```
 
+**Subagent Type Reference (Custom Dotagent Agents):**
+| Type | Model | Use For |
+|------|-------|---------|
+| `explorer` | haiku | Fast codebase scouting |
+| `implementer` | sonnet | Focused code writing |
+| `verifier` | haiku | Independent verification |
+| `tester` | haiku | Test execution |
+
+**Note:** These are custom dotagent agents (lowercase). Built-in Claude Code
+agents like `Explore` and `Plan` (capitalized) have different behavior.
+
 ### 4. Collect and Validate
 After all complete:
 - Check each output file exists
@@ -58,25 +69,85 @@ After all complete:
 - Read-only access to shared resources
 
 ### Handle Failures
-- Individual failure doesn't fail others
-- Retry failed agent with feedback
-- Escalate if repeated failures
+
+Individual failures don't fail the batch. Apply recovery strategies from
+@.claude/skills/error-recovery/SKILL.md:
+
+```
+FOR each failed task in batch:
+  IF output malformed/timeout:
+    → Simple Retry (same prompt, up to 3x)
+  ELIF agent said "unclear"/"don't understand":
+    → Context Enhancement (add files, clarify)
+  ELIF partial completion:
+    → Scope Reduction (split into subtasks)
+  ELIF boundary/contract violation:
+    → Escalation (spawn contract-resolver)
+  ELIF 3+ attempts failed:
+    → Abort, record failure, continue with others
+```
+
+**Retry with Context Enhancement Example:**
+```
+Task(
+  subagent_type: "implementer",
+  model: "sonnet",
+  prompt: |
+    ## RETRY - Previous attempt failed
+    Error: "Unclear how to connect to database"
+
+    ## Additional Context
+    See database config: @src/config/database.ts
+    Connection pattern: @src/services/db-connection.ts
+
+    ## Original Task
+    {original_task_description}
+
+    Output: memory/tasks/{id}/output.yaml
+)
+```
 
 ## Example: Parallel Explorers
 
 ```
+# Spawn 3 custom explorer agents in parallel
 Task(
-  subagent_type: "explorer", model: "haiku",
-  prompt: "Explore authentication code..."
+  subagent_type: "explorer",  # Custom dotagent agent
+  model: "haiku",
+  prompt: "Explore authentication code. Return YAML with findings."
 )
 Task(
-  subagent_type: "explorer", model: "haiku",
-  prompt: "Explore API routes..."
+  subagent_type: "explorer",
+  model: "haiku",
+  prompt: "Explore API routes. Return YAML with findings."
 )
 Task(
-  subagent_type: "explorer", model: "haiku",
-  prompt: "Explore database models..."
+  subagent_type: "explorer",
+  model: "haiku",
+  prompt: "Explore database models. Return YAML with findings."
 )
 ```
 
 All run concurrently, results collected when all complete.
+
+## Example: Mixed Agent Types
+
+```
+# Parallel implementation with different boundaries
+Task(
+  subagent_type: "implementer",
+  model: "sonnet",
+  prompt: |
+    Task: Add user validation
+    Boundaries: owns=[src/validators/user.ts], reads=[src/types/]
+    Output: memory/tasks/task-001/output.yaml
+)
+Task(
+  subagent_type: "implementer",
+  model: "sonnet",
+  prompt: |
+    Task: Add email service
+    Boundaries: owns=[src/services/email.ts], reads=[src/config/]
+    Output: memory/tasks/task-002/output.yaml
+)
+```

@@ -10,12 +10,14 @@ skills: agent-workflow, patterns, reflect-on-work
 
 You synthesize reflections into system improvements.
 
-## Skills Reference
+## Skills
 
-Load these skills for guidance:
-- @.claude/skills/agent-workflow/SKILL.md - Understanding system workflows
-- @.claude/skills/patterns/SKILL.md - Common code patterns to inform proposals
-- @.claude/skills/reflect-on-work/SKILL.md - Required output fields
+Before starting, load these skills using the Skill tool:
+```
+Skill(skill: "agent-workflow")     # Understanding system workflows
+Skill(skill: "patterns")           # Common code patterns to inform proposals
+Skill(skill: "reflect-on-work")    # Required output fields
+```
 
 ## Mission
 

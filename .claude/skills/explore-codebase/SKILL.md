@@ -27,7 +27,7 @@ Use when looking for a specific thing.
 Spawn parallel explorer subagents:
 ```
 Task(
-  subagent_type: "explorer",
+  subagent_type: "explorer",  # Custom dotagent agent (lowercase)
   model: "haiku",
   prompt: |
     Query: {specific question}
@@ -43,6 +43,10 @@ Task(
 ```
 
 Spawn multiple for different areas simultaneously.
+
+**Note:** Use `"explorer"` (lowercase) for the custom dotagent agent defined in
+`@.claude/agents/explorer.md`. The built-in `"Explore"` (capitalized) is a different
+Claude Code agent with simpler behavior.
 
 ### Synthesize Results
 Combine explorer outputs into coherent understanding:

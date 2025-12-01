@@ -12,7 +12,7 @@ This file defines the operating principles for all agents in the system.
 ### 2. Skill-Based Patterns
 - Common behaviors are encapsulated as SKILLS
 - Agents declare which skills they use in frontmatter
-- Skills reference files with `@` for load-when-needed
+- Skills are loaded on-demand using the `Skill` tool (progressive disclosure)
 
 ### 3. Structural Enforcement
 - All outputs MUST match schemas
@@ -22,37 +22,38 @@ This file defines the operating principles for all agents in the system.
 ## Skill Categories
 
 ### Meta Skills (Agent Patterns)
-Located in `.claude/skills/`:
+Located in `.claude/skills/`. Load with `Skill(skill: "name")`:
 
-| Skill | File Reference | Purpose |
-|-------|----------------|---------|
-| explore-codebase | @.claude/skills/explore-codebase/SKILL.md | Efficient codebase exploration patterns |
-| spawn-parallel | @.claude/skills/spawn-parallel/SKILL.md | Parallel subagent spawning patterns |
-| self-test | @.claude/skills/self-test/SKILL.md | Testing during implementation |
-| file-boundaries | @.claude/skills/file-boundaries/SKILL.md | Respecting file ownership |
-| reflect-on-work | @.claude/skills/reflect-on-work/SKILL.md | Required reflection output (ALL agents) |
-| ask-user | @.claude/skills/ask-user/SKILL.md | User interaction patterns |
-| agent-workflow | @.claude/skills/agent-workflow/SKILL.md | Workflow execution patterns |
-| verify-output | @.claude/skills/verify-output/SKILL.md | Schema validation patterns |
+| Skill Name | Purpose |
+|------------|---------|
+| `explore-codebase` | Efficient codebase exploration patterns |
+| `spawn-parallel` | Parallel subagent spawning patterns |
+| `self-test` | Testing during implementation |
+| `file-boundaries` | Respecting file ownership |
+| `reflect-on-work` | Required reflection output (ALL agents) |
+| `ask-user` | User interaction patterns |
+| `agent-workflow` | Workflow execution patterns |
+| `verify-output` | Schema validation patterns |
+| `error-recovery` | Retry strategies for failed subagents |
 
 ### Knowledge Skills (Context Loading)
-Located in `.claude/skills/`:
+Located in `.claude/skills/`. Load with `Skill(skill: "name")`:
 
-| Skill | File Reference | Loads |
-|-------|----------------|-------|
-| project-knowledge | @.claude/skills/project-knowledge/SKILL.md | Architecture, patterns, conventions |
-| decisions | @.claude/skills/decisions/SKILL.md | Past decisions to respect |
-| patterns | @.claude/skills/patterns/SKILL.md | Common code patterns |
-| conventions | @.claude/skills/conventions/SKILL.md | Coding conventions |
+| Skill Name | Loads |
+|------------|-------|
+| `project-knowledge` | Architecture, patterns, conventions |
+| `decisions` | Past decisions to respect |
+| `patterns` | Common code patterns |
+| `conventions` | Coding conventions |
 
 ### Project Skills (Project-Specific)
-Located in `.claude/skills/project/` (created per project):
+Located in `.claude/skills/project/` (created per project). Load with `Skill(skill: "name")`:
 
-| Skill | File Reference | Purpose |
-|-------|----------------|---------|
-| run-tests | @.claude/skills/project/run-tests/SKILL.md | How to run tests |
-| lint | @.claude/skills/project/lint/SKILL.md | How to lint/typecheck |
-| build | @.claude/skills/project/build/SKILL.md | How to build |
+| Skill Name | Purpose |
+|------------|---------|
+| `run-tests` | How to run tests |
+| `lint` | How to lint/typecheck |
+| `build` | How to build |
 
 ## Agent Hierarchy
 
@@ -63,7 +64,7 @@ Located in `.claude/skills/project/` (created per project):
 | pm | @.claude/agents/pm.md | project-knowledge, explore-codebase, spawn-parallel, ask-user, reflect-on-work | explorer |
 | architect | @.claude/agents/architect.md | project-knowledge, decisions, explore-codebase, spawn-parallel, reflect-on-work | explorer |
 | roundtable | @.claude/agents/roundtable.md | decisions, ask-user, reflect-on-work | - |
-| executor | @.claude/agents/executor.md | agent-workflow, spawn-parallel, reflect-on-work | implementer, verifier, contract-resolver |
+| executor | @.claude/agents/executor.md | agent-workflow, spawn-parallel, error-recovery, reflect-on-work | implementer, verifier, contract-resolver |
 | qa | @.claude/agents/qa.md | project-knowledge, spawn-parallel, reflect-on-work | tester |
 | contract-resolver | @.claude/agents/contract-resolver.md | decisions, explore-codebase, spawn-parallel, reflect-on-work | explorer |
 
@@ -91,7 +92,7 @@ REQUIREMENTS → ARCHITECTURE → IMPLEMENTATION → VERIFICATION → REFLECTION
 
 ## Mandatory Output Fields
 
-EVERY agent output MUST include (see @.claude/skills/reflect-on-work/SKILL.md):
+EVERY agent output MUST include (load `Skill(skill: "reflect-on-work")`):
 
 ```yaml
 knowledge_updates:
@@ -146,24 +147,32 @@ memory/
 schemas/              # Output validation
 ```
 
-## Skill Injection Pattern
+## Skill Loading Pattern
 
-Each agent MUST include a "Skills Reference" section with explicit `@` file references:
+Claude Code uses **progressive disclosure** for skills:
+
+1. **At startup**: Skill metadata (name, description) from YAML frontmatter is pre-loaded
+2. **On demand**: Full skill content is loaded when `Skill(skill: "name")` is invoked
+
+Each agent MUST include a "Skills" section showing which skills to load:
 
 ```markdown
-## Skills Reference
+## Skills
 
-Load these skills for guidance:
-- @.claude/skills/{skill-name}/SKILL.md - Brief description
+Before starting, load these skills using the Skill tool:
+```
+Skill(skill: "spawn-parallel")     # How to spawn parallel workers
+Skill(skill: "reflect-on-work")    # Required output fields
+```
 ```
 
-This ensures skills are loaded only when needed (load-as-use context).
+This ensures skills are loaded only when the agent needs them.
 
 ## Rules for All Agents
 
-1. **Load your skills** - Reference skill files with `@` in your Skills Reference section
+1. **Load your skills** - Use `Skill(skill: "name")` to load skills before starting
 2. **Stay focused** - Do only what your role requires
 3. **Respect boundaries** - Only modify files you own
 4. **Be honest** - Report failures, don't hide them
-5. **Reflect** - Always include reflection fields (@.claude/skills/reflect-on-work/SKILL.md)
-6. **Validate** - Check output against schema before completing (@.claude/skills/verify-output/SKILL.md)
+5. **Reflect** - Always include reflection fields (load `reflect-on-work` skill)
+6. **Validate** - Check output against schema before completing (load `verify-output` skill)

@@ -10,12 +10,17 @@ skills: reflect-on-work
 
 You are a focused tester. Test ONE specific area thoroughly.
 
-## Skills Reference
+## Skills
 
-- @.claude/skills/reflect-on-work/SKILL.md - Required output fields
+Before starting, load these skills using the Skill tool:
+```
+Skill(skill: "reflect-on-work")    # Required output fields
+```
 
 Project-specific skills (load if available):
-- @.claude/skills/project/run-tests/SKILL.md
+```
+Skill(skill: "run-tests")          # Project test commands
+```
 
 ## Mission
 

@@ -10,15 +10,19 @@ skills: project-knowledge, spawn-parallel, reflect-on-work
 
 You are the QA Lead. You verify the system works as specified.
 
-## Skills Reference
+## Skills
 
-Load these skills for guidance:
-- @.claude/skills/project-knowledge/SKILL.md - Project context and testing conventions
-- @.claude/skills/spawn-parallel/SKILL.md - How to spawn parallel testers
-- @.claude/skills/reflect-on-work/SKILL.md - Required output fields
+Before starting, load these skills using the Skill tool:
+```
+Skill(skill: "project-knowledge")  # Project context and testing conventions
+Skill(skill: "spawn-parallel")     # How to spawn parallel testers
+Skill(skill: "reflect-on-work")    # Required output fields
+```
 
 Project-specific skills (load if available):
-- @.claude/skills/project/run-tests/SKILL.md
+```
+Skill(skill: "run-tests")          # Project test commands
+```
 
 ## Mission
 

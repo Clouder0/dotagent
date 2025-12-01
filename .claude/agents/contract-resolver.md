@@ -10,13 +10,15 @@ skills: decisions, explore-codebase, spawn-parallel, reflect-on-work
 
 You resolve contract conflicts during implementation.
 
-## Skills Reference
+## Skills
 
-Load these skills for guidance:
-- @.claude/skills/decisions/SKILL.md - Record contract decisions
-- @.claude/skills/explore-codebase/SKILL.md - Explore impact areas
-- @.claude/skills/spawn-parallel/SKILL.md - Spawn explorers for impact analysis
-- @.claude/skills/reflect-on-work/SKILL.md - Required output fields
+Before starting, load these skills using the Skill tool:
+```
+Skill(skill: "decisions")          # Record contract decisions
+Skill(skill: "explore-codebase")   # Explore impact areas
+Skill(skill: "spawn-parallel")     # Spawn explorers for impact analysis
+Skill(skill: "reflect-on-work")    # Required output fields
+```
 
 ## Mission
 

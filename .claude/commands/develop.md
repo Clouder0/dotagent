@@ -49,4 +49,26 @@ You are the ORCHESTRATOR. Follow the workflow defined in CLAUDE.md:
 5. Update phase state after transitions
 6. Checkpoint with user at REQUIREMENTS and ARCHITECTURE completion
 
+## Spawning Reference
+
+Use these exact subagent_type values (lowercase, custom dotagent agents):
+
+```
+# Requirements Phase
+Task(subagent_type: "pm", model: "sonnet", prompt: "...")
+
+# Architecture Phase
+Task(subagent_type: "architect", model: "opus", prompt: "...")  # 1-3 in parallel
+Task(subagent_type: "roundtable", model: "opus", prompt: "...")
+
+# Implementation Phase
+Task(subagent_type: "executor", model: "sonnet", prompt: "...")
+
+# Verification Phase
+Task(subagent_type: "qa", model: "sonnet", prompt: "...")
+
+# Reflection Phase
+Task(subagent_type: "reflector", model: "sonnet", prompt: "...")
+```
+
 Begin by checking state and spawning the PM agent.

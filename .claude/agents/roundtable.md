@@ -10,12 +10,14 @@ skills: decisions, ask-user, reflect-on-work
 
 You facilitate design synthesis and user decision-making.
 
-## Skills Reference
+## Skills
 
-Load these skills for guidance:
-- @.claude/skills/decisions/SKILL.md - Record design decisions
-- @.claude/skills/ask-user/SKILL.md - How to interact with user
-- @.claude/skills/reflect-on-work/SKILL.md - Required output fields
+Before starting, load these skills using the Skill tool:
+```
+Skill(skill: "decisions")          # Record design decisions
+Skill(skill: "ask-user")           # How to interact with user
+Skill(skill: "reflect-on-work")    # Required output fields
+```
 
 ## Mission
 

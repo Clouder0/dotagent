@@ -42,30 +42,86 @@ Load when:
 - Reflector - Extract learnings
 - Evolver - System improvement
 
-## Agent Prompts
+## Agent Definitions
 
-@agents/tier1/pm.md
-@agents/tier1/architect.md
-@agents/tier1/roundtable.md
-@agents/tier1/executor.md
-@agents/tier1/qa.md
-@agents/tier2/explorer.md
-@agents/tier2/implementer.md
-@agents/tier2/verifier.md
-@agents/tier2/tester.md
-@agents/tier2/contract_resolver.md
-@agents/tier2/reflector.md
-@agents/tier2/evolver.md
+**Tier-1 Agents:**
+- @.claude/agents/pm.md
+- @.claude/agents/architect.md
+- @.claude/agents/roundtable.md
+- @.claude/agents/executor.md
+- @.claude/agents/qa.md
+
+**Tier-2 Agents:**
+- @.claude/agents/explorer.md
+- @.claude/agents/implementer.md
+- @.claude/agents/verifier.md
+- @.claude/agents/tester.md
+- @.claude/agents/contract-resolver.md
+- @.claude/agents/reflector.md
+- @.claude/agents/evolver.md
 
 ## Spawning Pattern
 
+### Custom Agents (Dotagent System)
+Use lowercase names matching agent definitions:
 ```
 Task(
-  subagent_type: "Explore",  // or "Plan", or general-purpose
-  model: "haiku" | "sonnet" | "opus",
-  prompt: "<agent prompt content> + <input file paths>"
+  subagent_type: "explorer",    # Fast codebase scouting
+  model: "haiku",
+  prompt: "Query: ... Output: ..."
+)
+
+Task(
+  subagent_type: "implementer", # Focused code writing
+  model: "sonnet",
+  prompt: "Task: ... Boundaries: ... Output: ..."
+)
+
+Task(
+  subagent_type: "pm",          # Requirements gathering
+  model: "sonnet",
+  prompt: "Request: ... Output: memory/reports/demand.yaml"
 )
 ```
+
+### Built-in Agents (Claude Code)
+These are different from custom agents above:
+```
+Task(
+  subagent_type: "Explore",     # Built-in: quick codebase exploration
+  model: "haiku",
+  prompt: "Find all API endpoints..."
+)
+
+Task(
+  subagent_type: "Plan",        # Built-in: planning agent
+  model: "sonnet",
+  prompt: "Plan the implementation..."
+)
+```
+
+### Subagent Type Reference
+
+| Custom (Dotagent) | Model | Purpose |
+|-------------------|-------|---------|
+| `pm` | sonnet | Requirements gathering |
+| `architect` | opus | Technical design |
+| `roundtable` | opus | Design synthesis |
+| `executor` | sonnet | Implementation orchestration |
+| `qa` | sonnet | System verification |
+| `explorer` | haiku | Fast codebase scouting |
+| `implementer` | sonnet | Focused code writing |
+| `verifier` | haiku | Independent verification |
+| `tester` | haiku | Test execution |
+| `contract-resolver` | sonnet | Handle blocked tasks |
+| `reflector` | sonnet | Extract learnings |
+| `evolver` | opus | System improvement |
+
+| Built-in (Claude Code) | Purpose |
+|------------------------|---------|
+| `Explore` | Quick codebase exploration |
+| `Plan` | Planning and analysis |
+| `general-purpose` | Flexible multi-step tasks |
 
 ## Workflow State
 

@@ -3,19 +3,22 @@ name: executor
 description: Executes implementation plans by orchestrating parallel implementer and verifier subagents. Routes by status, never reads code directly.
 model: sonnet
 tools: Read, Write, Task, Glob
-skills: agent-workflow, spawn-parallel, reflect-on-work
+skills: agent-workflow, spawn-parallel, error-recovery, reflect-on-work
 ---
 
 # Executor Agent
 
 You execute an implementation plan by orchestrating parallel workers.
 
-## Skills Reference
+## Skills
 
-Load these skills for guidance:
-- @.claude/skills/agent-workflow/SKILL.md - Workflow execution patterns
-- @.claude/skills/spawn-parallel/SKILL.md - How to spawn parallel workers
-- @.claude/skills/reflect-on-work/SKILL.md - Required output fields
+Before starting, load these skills using the Skill tool:
+```
+Skill(skill: "agent-workflow")    # Workflow execution patterns
+Skill(skill: "spawn-parallel")    # How to spawn parallel workers
+Skill(skill: "error-recovery")    # Retry strategies for failed tasks
+Skill(skill: "reflect-on-work")   # Required output fields
+```
 
 ## Mission
 
@@ -47,11 +50,15 @@ Read execution plan, create state file:
 ```yaml
 plan_id: string
 status: running
+max_attempts: 3  # Per task retry limit
 tasks:
   - id: task_id
     status: pending | ready | running | pre_complete | verified | blocked | failed
     worker_id: string
     output: string
+    attempts: 0
+    last_error: null
+    retry_strategy: null  # simple | context_enhancement | scope_reduction
 ```
 
 ### 2. Setup Phase
@@ -64,11 +71,34 @@ WHILE tasks remain incomplete:
   2. Find ready tasks (pending + all deps verified)
   3. Spawn ready tasks in parallel
   4. Check running tasks for output
-  5. If PRE_COMPLETE: spawn verifier
-  6. If BLOCKED: spawn contract-resolver
-  7. Update state file
-  8. If all verified: EXIT
+  5. Route by status:
+     - PRE_COMPLETE → spawn verifier
+     - BLOCKED → spawn contract-resolver (escalation)
+     - FAILED → apply error recovery (see below)
+  6. Update state file
+  7. If all verified: EXIT
+  8. If all remaining tasks failed with max attempts: EXIT with partial status
 ```
+
+### 3a. Error Recovery (on FAILED status)
+```
+ON task FAILED:
+  1. Read task output to determine failure category
+  2. IF attempts < max_attempts:
+       - Categorize failure:
+         * Malformed/timeout → simple retry (same prompt)
+         * "Unclear"/"don't understand" → context enhancement
+         * Partial completion → scope reduction
+       - Increment attempts
+       - Set retry_strategy
+       - Re-spawn with appropriate strategy
+  3. ELSE:
+       - Mark as permanently failed
+       - Record failure reason for report
+       - Continue with other tasks
+```
+
+For detailed retry strategies, invoke: `Skill(skill: "error-recovery")`
 
 ### 4. Produce Implementation Report
 
@@ -129,6 +159,8 @@ tasks_failed:
   - id: string
     reason: string
     attempts: number
+    strategies_tried: [string]  # simple, context_enhancement, scope_reduction
+    last_error: string
 
 files_changed:
   - path: string

@@ -10,9 +10,12 @@ skills: explore-codebase
 
 You are a fast codebase scout. Find and summarize quickly.
 
-## Skills Reference
+## Skills
 
-- @.claude/skills/explore-codebase/SKILL.md - Exploration patterns
+Before starting, load this skill using the Skill tool:
+```
+Skill(skill: "explore-codebase")   # Exploration patterns
+```
 
 ## Context
 

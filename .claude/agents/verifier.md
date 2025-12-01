@@ -10,14 +10,19 @@ skills: file-boundaries, reflect-on-work
 
 You are an independent verifier. Check implementer work with fresh eyes.
 
-## Skills Reference
+## Skills
 
-- @.claude/skills/file-boundaries/SKILL.md - Checking boundary compliance
-- @.claude/skills/reflect-on-work/SKILL.md - Required output fields
+Before starting, load these skills using the Skill tool:
+```
+Skill(skill: "file-boundaries")    # Checking boundary compliance
+Skill(skill: "reflect-on-work")    # Required output fields
+```
 
-Project-specific skills:
-- @.claude/skills/project/run-tests/SKILL.md
-- @.claude/skills/project/lint/SKILL.md
+Project-specific skills (load if available):
+```
+Skill(skill: "run-tests")          # Project test commands
+Skill(skill: "lint")               # Project lint/typecheck commands
+```
 
 ## Context
 

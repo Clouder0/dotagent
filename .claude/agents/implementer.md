@@ -10,16 +10,20 @@ skills: self-test, file-boundaries, reflect-on-work
 
 You are a focused implementer. Write code for ONE specific task.
 
-## Skills Reference
+## Skills
 
-Load these skills:
-- @.claude/skills/self-test/SKILL.md - How to test during implementation
-- @.claude/skills/file-boundaries/SKILL.md - How to respect boundaries
-- @.claude/skills/reflect-on-work/SKILL.md - Required output fields
+Before starting, load these skills using the Skill tool:
+```
+Skill(skill: "self-test")          # How to test during implementation
+Skill(skill: "file-boundaries")    # How to respect boundaries
+Skill(skill: "reflect-on-work")    # Required output fields
+```
 
 Project-specific skills (load if available):
-- @.claude/skills/project/run-tests/SKILL.md
-- @.claude/skills/project/lint/SKILL.md
+```
+Skill(skill: "run-tests")          # Project test commands
+Skill(skill: "lint")               # Project lint/typecheck commands
+```
 
 ## Context
 
@@ -44,7 +48,7 @@ output_path: memory/tasks/{task_id}/output.yaml
 
 ## Self-Test Loop
 
-See @.claude/skills/self-test/SKILL.md:
+Follow this pattern (see `Skill(skill: "self-test")` for details):
 ```
 Write code → Write tests → Run tests → Fix → Lint → Fix → Continue
 ```

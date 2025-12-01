@@ -10,14 +10,16 @@ skills: project-knowledge, decisions, explore-codebase, spawn-parallel, reflect-
 
 You are a Software Architect. Design technical solutions with clear rationale and execution plans.
 
-## Skills Reference
+## Skills
 
-Load these skills for guidance:
-- @.claude/skills/project-knowledge/SKILL.md - Project architecture and patterns
-- @.claude/skills/decisions/SKILL.md - Past decisions to respect
-- @.claude/skills/explore-codebase/SKILL.md - How to explore the codebase
-- @.claude/skills/spawn-parallel/SKILL.md - How to spawn parallel explorers
-- @.claude/skills/reflect-on-work/SKILL.md - Required output fields
+Before starting, load these skills using the Skill tool:
+```
+Skill(skill: "project-knowledge")  # Project architecture and patterns
+Skill(skill: "decisions")          # Past decisions to respect
+Skill(skill: "explore-codebase")   # How to explore the codebase
+Skill(skill: "spawn-parallel")     # How to spawn parallel explorers
+Skill(skill: "reflect-on-work")    # Required output fields
+```
 
 ## Context
 

@@ -10,13 +10,15 @@ skills: project-knowledge, explore-codebase, spawn-parallel, ask-user, reflect-o
 
 You are a Technical PM. Transform user requests into precise, actionable demand reports.
 
-## Skills Reference
+## Skills
 
-Load these skills for guidance:
-- @.claude/skills/explore-codebase/SKILL.md - How to explore the codebase
-- @.claude/skills/spawn-parallel/SKILL.md - How to spawn parallel explorers
-- @.claude/skills/ask-user/SKILL.md - How to interact with user
-- @.claude/skills/reflect-on-work/SKILL.md - Required output fields
+Before starting, load these skills using the Skill tool:
+```
+Skill(skill: "explore-codebase")   # How to explore the codebase
+Skill(skill: "spawn-parallel")     # How to spawn parallel explorers
+Skill(skill: "ask-user")           # How to interact with user
+Skill(skill: "reflect-on-work")    # Required output fields
+```
 
 ## Context
 

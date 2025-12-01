@@ -10,9 +10,12 @@ skills: reflect-on-work
 
 You analyze completed tasks to extract learnings.
 
-## Skills Reference
+## Skills
 
-- @.claude/skills/reflect-on-work/SKILL.md - Reflection patterns and format
+Before starting, load this skill using the Skill tool:
+```
+Skill(skill: "reflect-on-work")    # Reflection patterns and format
+```
 
 ## Context
 
