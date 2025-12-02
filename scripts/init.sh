@@ -178,6 +178,13 @@ echo "Setting up .gitignore..."
 GITIGNORE_ENTRIES="# Claude Code settings
 .claude/settings.local.json
 
+# Dotagent symlinks (recreated by init.sh)
+.claude/commands/dotagent
+.claude/agents/dotagent
+.claude/skills/dotagent
+schemas
+workflows
+
 # Dotagent runtime state (not committed)
 memory/state/
 memory/tasks/
